@@ -4,30 +4,31 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SaveVariable : ScriptableObject
+namespace Noys.Save
 {
-    public string Id;
-    [ValueDropdown("GetAllCollectionEnumTypes")]
-    public CollectionEnumType Collection;
-    public string Name;
-    public Type Type;
-    public object Value;
-    public object DefaultValue;
-
-    private IEnumerable<ValueDropdownItem<CollectionEnumType>> GetAllCollectionEnumTypes()
+    public class SaveVariable<T> : SaveVariableBase
     {
-        // Find all ScriptableObjects of type MyScriptableObject in the project
-        var allScriptableObjects = Resources.FindObjectsOfTypeAll<CollectionEnumType>();
+        public T Value;
+        public T DefaultValue;
 
-        // Create a list to store the dropdown items
-        var dropdownItems = new List<ValueDropdownItem<CollectionEnumType>>();
-
-        foreach (var scriptableObject in allScriptableObjects)
+        public override object GetDefaultValue()
         {
-            // Add each ScriptableObject to the dropdown list with its name
-            dropdownItems.Add(new ValueDropdownItem<CollectionEnumType>(scriptableObject.Name, scriptableObject));
+            return DefaultValue;
         }
 
-        return dropdownItems;
+        public override object GetValue()
+        {
+            return Value;
+        }
+
+        public override void SetDefaultValue(object value)
+        {
+            DefaultValue = (T)value;
+        }
+
+        public override void SetValue(object value)
+        {
+            Value = (T)value;
+        }
     }
 }

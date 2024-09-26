@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace Noys.Save
 {
     public class FileDataHandler
     {
-        private string _dataDirPath = "";
-        private string _dataFileName = "";
-        private bool _useEncryption = false;
+        private string _dataDirPath;
+        private string _dataFileName;
+        private bool _useEncryption;
         private readonly string encryptionCodeWord = "" +
             "Hypersuperextraterramegamicroultrainfraantineoneuromultichronotransmogrificationopolis";
 
@@ -21,11 +22,11 @@ namespace Noys.Save
             _useEncryption = useEncryption;
         }
 
-        public GameData Load()
+        public Dictionary<string, SimplifiedSaveVariableObject> Load()
         {
             string fullPath = Path.Combine(_dataDirPath, _dataFileName);
 
-            GameData loadedData = null;
+            Dictionary<string, SimplifiedSaveVariableObject> data = new();
 
             if (File.Exists(fullPath))
             {
@@ -46,7 +47,18 @@ namespace Noys.Save
                         dataToLoad = EncryptDecrypt(dataToLoad);
                     }
 
-                    loadedData = JsonUtility.FromJson<GameData>(dataToLoad);
+                    SerializableDictionary<string, string> firstDeserialization =
+                        JsonUtility.FromJson<SerializableDictionary<string, string>>(dataToLoad);
+                    foreach (var kvp in firstDeserialization)
+                    {
+                        SaveVariableBase saveVariableBase = NoysSave.Instance.GetSaveVariableBase(kvp.Key);
+                        Type t = saveVariableBase.CastType();
+
+                        if (t ==  typeof(int))
+                        {
+
+                        }
+                    }
                 }
                 catch (Exception e)
                 {
@@ -54,10 +66,10 @@ namespace Noys.Save
                 }
             }
 
-            return loadedData;
+            return data;
         }
 
-        public void Save(GameData data)
+        public void Save(Dictionary<string, SaveVariableBase> data)
         {
             string fullPath = Path.Combine(_dataDirPath, _dataFileName);
 
@@ -65,9 +77,68 @@ namespace Noys.Save
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
 
+                SerializableDictionary<string, string> serializableData = new();
                 
-                string dataToStore = JsonUtility.ToJson(data, true);
-                Debug.Log(dataToStore);
+                foreach (var kvp in data)
+                {
+                    string type = kvp.Value.TypeAsString;
+
+                    if (Type.GetType(type) == typeof(int))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableInt()
+                        {
+                            Value = (int)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(float))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableFloat()
+                        {
+                            Value = (float)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(double))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableDouble()
+                        {
+                            Value = (double)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(bool))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableBool()
+                        {
+                            Value = (bool)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(string))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableString()
+                        {
+                            Value = (string)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(List<int>))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableListInt()
+                        {
+                            Value = (List<int>)kvp.Value.GetValue()
+                        });
+                    }
+                    else if (Type.GetType(type) == typeof(DateTime))
+                    {
+                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableDateTime()
+                        {
+                            Value = (DateTime)kvp.Value.GetValue()
+                        });
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"Unhandled type: {kvp.Value.TypeAsString}");
+                    }
+                }
+
+                string dataToStore = JsonUtility.ToJson(serializableData, true);
 
                 if (_useEncryption)
                 {
@@ -99,5 +170,39 @@ namespace Noys.Save
 
             return modifiedData;
         }
+    }
+
+    public class SimplifiedSaveVariable<T>
+    {
+        public T Value;
+    }
+
+    [Serializable]
+    public class SimplifiedSaveVariableObject: SimplifiedSaveVariable<object> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableInt : SimplifiedSaveVariable<int> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableFloat : SimplifiedSaveVariable<float> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableDouble : SimplifiedSaveVariable<double> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableBool : SimplifiedSaveVariable<bool> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableString : SimplifiedSaveVariable<string> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableListInt : SimplifiedSaveVariable<List<int>> { }
+
+    [Serializable]
+    internal class SimplifiedSaveVariableDateTime : SimplifiedSaveVariable<DateTime> { }
+
+    public class ValueWrapper<T>
+    {
+        public T Value { get; set; }
     }
 }

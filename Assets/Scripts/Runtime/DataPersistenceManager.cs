@@ -49,18 +49,18 @@ namespace Noys.Save
         [Button("Load Data")]
         public void LoadGame()
         {
-            _gameData = _fileDataHandler.Load();
+            //_gameData = _fileDataHandler.Load();
 
-            if (_gameData == null)
-            {
-                Debug.Log("No data was found. Initializing data to defaults.");
-                NewGame();
-            }
+            //if (_gameData == null)
+            //{
+            //    Debug.Log("No data was found. Initializing data to defaults.");
+            //    NewGame();
+            //}
 
-            foreach(IDataPersistence idp in _dataPersistenceObjects)
-            {
-                idp.LoadData(_gameData);
-            }
+            //foreach(IDataPersistence idp in _dataPersistenceObjects)
+            //{
+            //    idp.LoadData(_gameData);
+            //}
         }
 
         [Button("Save Data")]
@@ -77,7 +77,7 @@ namespace Noys.Save
                 idp.SaveData(_gameData);
             }
 
-            _fileDataHandler.Save(_gameData);
+            //_fileDataHandler.Save(_gameData);
         }
 
         private List<IDataPersistence> FindAllDataPersistenceObjects()
