@@ -2,6 +2,9 @@ using Noys.Save;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using TMPro.EditorUtilities;
+using UnityEditor;
 using UnityEngine;
 
 namespace Noys.Save
@@ -14,9 +17,8 @@ namespace Noys.Save
 
         // Static instance to hold the singleton
         private static NoysSave _instance;
+        private static SaveVariableController _saveVariableController;
         private static FileDataHandler _fileDataHandler;
-
-        private Dictionary<string, SaveVariableBase> _saveVariables;
 
         // Public accessor for the instance
         public static NoysSave Instance
@@ -31,75 +33,106 @@ namespace Noys.Save
             }
         }
 
+        public SaveVariableController SaveVariableController => _saveVariableController;
+
         // Private constructor to prevent external instantiation
         private NoysSave()
         {
-            // TODO Configuration to create all ScriptableObjects from a SaveVariables.asset file
-
             _fileDataHandler = new FileDataHandler(Application.persistentDataPath, _saveFileName, _useEncryption);
-
-            _saveVariables = new Dictionary<string, SaveVariableBase>();
-            SaveVariableBase[] saveVariables = Resources.LoadAll<SaveVariableBase>(_saveVariablesPath);
-
-            // Iterate through the loaded SaveVariables and print their names
-            foreach (SaveVariableBase saveVariable in saveVariables)
+            _saveVariableController =
+                Resources.Load<SaveVariableController>("NoysSave/SaveVariableController");
+            if (_saveVariableController == null)
             {
-                _saveVariables.Add(saveVariable.Name, saveVariable);
-            }
-        }
+                _saveVariableController = ScriptableObject.CreateInstance<SaveVariableController>();
 
-        public T Get<T>(string key)
-        {
-            SaveVariableBase saveVariableBase = _saveVariables[key];
-            if (saveVariableBase == null)
-            {
-                throw new InvalidOperationException($"No SaveVariable found with name {key}");
-            }
+                string savePath = "Assets/Resources/NoysSave/SaveVariableController.asset";
+                string directoryPath = Path.GetDirectoryName(savePath);
 
-            Type type = Type.GetType(saveVariableBase.TypeAsString);
-            if (type == typeof(T))
-            {
-                return (T)saveVariableBase.GetValue();
+                if (!Directory.Exists(directoryPath))
+                {
+                    Directory.CreateDirectory(directoryPath);
+                    Debug.Log($"Directory created: {directoryPath}");
+                }
+
+                AssetDatabase.CreateAsset(_saveVariableController, savePath);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
             }
 
-            throw new InvalidOperationException($"Type of SaveVariable {saveVariableBase.TypeAsString}" +
-                $" does not match T {typeof(T)}");
+            _saveVariableController.Initialize(_fileDataHandler);
         }
 
-        public SaveVariableBase GetSaveVariableBase(string key)
+        public T GetValue<T>(string key)
         {
-            return _saveVariables[key];
-        }
-
-        public void Set(string key, object value)
-        {
-            SaveVariableBase saveVariableBase = _saveVariables[key];
-            Type type = Type.GetType(saveVariableBase.TypeAsString);
-
-            if (type == value.GetType())
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(key);
+            if (saveVariable == null)
             {
-                saveVariableBase.SetValue(value);
+                Debug.LogWarning($"SaveVariable with name: {key} not found dfffddd");
+                return default;
+            }
+
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(key);
+            if (saveVariableUser == null)
+            {
+                Debug.LogWarning($"SaveVariableUser with name: {key} not found");
+                return default;
+            }
+
+            Type savedType = EnumDataType.GetTypeFromEnum(saveVariable.DataType);
+            if (savedType == typeof(T))
+            {
+                if (String.IsNullOrEmpty(saveVariableUser.Value))
+                {
+                    Debug.LogWarning($"You are trying to access SaveVariableUser {key}, " +
+                        $"but the Value is empty");
+                    return default;
+                }
+                return (T)Convert.ChangeType(saveVariableUser.Value, typeof(T));
+            }
+            else
+            {
+                throw new InvalidOperationException($"SaveVariable {saveVariable.Name}" +
+                    $"is not of type {typeof(T)}.");
+            } 
+        }
+
+        public void SetValue<T>(string key, T value)
+        {
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(key);
+            if (saveVariable == null)
+            {
+                Debug.LogWarning($"SaveVariable with name: {key} not found");
                 return;
             }
 
-            throw new InvalidOperationException($"Type of SaveVariable {saveVariableBase.TypeAsString}" +
-                $" does not match value {value.GetType()}");
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(key);
+            if (saveVariableUser == null)
+            {
+                Debug.LogWarning($"SaveVariableUser with name: {key} not found");
+                return;
+            }
+
+            Type savedType = EnumDataType.GetTypeFromEnum(saveVariable.DataType);
+            if (savedType == typeof(T))
+            {
+                saveVariableUser.Value = value.ToString();
+            }
+            else
+            {
+                throw new InvalidOperationException($"SaveVariable {saveVariable.Name}" +
+                    $"is not of type {typeof(T)}.");
+            }
         }
 
         public void Load()
         {
-            Dictionary<string, SimplifiedSaveVariableObject> loadedData = _fileDataHandler.Load();
-            Debug.Log(loadedData.Count);
-
-            Debug.Log(loadedData["Int"].Value);
-
+            _saveVariableController.SaveVariablesUser = _fileDataHandler.Deserialize().SaveVariablesUser;
             Debug.Log("Data loaded from disk");
         }
 
         public void Save()
         {
-            _fileDataHandler.Save(_saveVariables);
-
+            _fileDataHandler.Serialize(_saveVariableController.SaveVariablesUser);
             Debug.Log("Data saved to disk");
         }
     }

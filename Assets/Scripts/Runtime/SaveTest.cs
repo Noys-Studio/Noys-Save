@@ -28,36 +28,75 @@ public enum TestEnum
 
 public class SaveTest : MonoBehaviour
 {
-    [Button("Test Load")]
-    private void TestLoad()
+    [SerializeField]
+    private int _intValueToSet = 0;
+    [SerializeField]
+    private float _floatValueToSet;
+    [SerializeField]
+    private double _doubleValueToSet;
+    [SerializeField]
+    private bool _boolValueToSet;
+    [SerializeField]
+    private string _stringValueToSet;
+
+    [Button("Test Set Int")]
+    private void TestSetInt()
     {
-        NoysSave.Instance.Load();
-        //bool bool_ = NoysSave.Instance.Get<bool>("Bool");
-        //Debug.Log(bool_);
-        //double double_ = NoysSave.Instance.Get<double>("Double");
-        //Debug.Log(double_);
-        //float float_ = NoysSave.Instance.Get<float>("Float");
-        //Debug.Log(float_);
-        //int int_ = NoysSave.Instance.Get<int>("Int");
-        //Debug.Log(int_);
-        //string string_ = NoysSave.Instance.Get<string>("String");
-        //Debug.Log(string_);
-        //List<int> listInt_ = NoysSave.Instance.Get<List<int>>("ListInt");
-        //Debug.Log(listInt_[0]);
+        NoysSave.Instance.SetValue("Int", _intValueToSet);
+    }
+
+    // Float
+    [Button("Test Set Float")]
+    private void TestSetFloat()
+    {
+        NoysSave.Instance.SetValue("Float", _floatValueToSet);
+    }
+
+    // Double
+    [Button("Test Set Double")]
+    private void TestSetDouble()
+    {
+        NoysSave.Instance.SetValue("Double", _doubleValueToSet);
+    }
+
+    // Bool
+    [Button("Test Set Bool")]
+    private void TestSetBool()
+    {
+        NoysSave.Instance.SetValue("Bool", _boolValueToSet);
+    }
+
+    // String
+    [Button("Test Set String")]
+    private void TestSetString()
+    {
+        NoysSave.Instance.SetValue("String", _stringValueToSet);
+    }
+
+    [Button("Test Get")]
+    private void TestGet()
+    {
+        int int_ = NoysSave.Instance.GetValue<int>("Int");
+        Debug.Log(int_);
+        float float_ = NoysSave.Instance.GetValue<float>("Float");
+        Debug.Log(float_);
+        double double_ = NoysSave.Instance.GetValue<double>("Double");
+        Debug.Log(double_);
+        bool bool_ = NoysSave.Instance.GetValue<bool>("Bool");
+        Debug.Log(bool_);
+        string string_ = NoysSave.Instance.GetValue<string>("String");
+        Debug.Log(string_);
     }
 
     [Button("Test Save")]
     private void TestSave()
     {
-        NoysSave.Instance.Set("Bool", true);
-        NoysSave.Instance.Set("Double", 100.10);
-        NoysSave.Instance.Set("Float", 100.10f);
-        NoysSave.Instance.Set("Int", 100);
-        NoysSave.Instance.Set("String", "Non-Default");
-        List<int> listInt_ = NoysSave.Instance.Get<List<int>>("ListInt");
-        listInt_[0] = 10;
-        NoysSave.Instance.Set("ListInt", listInt_);
-
         NoysSave.Instance.Save();
+    }
+
+    [Button("Test Load")]
+    private void TestLoad()
+    {
+        NoysSave.Instance.Load();
     }
 }

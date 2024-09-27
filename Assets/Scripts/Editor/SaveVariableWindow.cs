@@ -15,8 +15,11 @@ namespace Noys.Save
         private int _selectedCollectionEnumTypeIndex = 0;
         private Type[] _types;
         private string[] _typesAsString;
+        private EnumDataType.DataType _dataType;
         private int _selectedTypeIndex = 0;
         private string _name;
+        private string _description;
+        private string _defaultValueAsString;
 
         // Variable to hold the DefaultValue entered by the user
         private object _defaultValue;
@@ -42,28 +45,36 @@ namespace Noys.Save
             EditorGUILayout.LabelField("Select a Collection");
             _selectedCollectionEnumTypeIndex = EditorGUILayout.Popup(_selectedCollectionEnumTypeIndex,
                 _collectionEnumTypes);
+
             EditorGUILayout.LabelField("Choose a Name"); // TODO Make sure the name doesn't exist yet
             _name = EditorGUILayout.TextField(_name);
+
+            EditorGUILayout.LabelField("Choose a Description");
+            _description = EditorGUILayout.TextField(_description);
+
             EditorGUILayout.LabelField("Select a Type");
-            _selectedTypeIndex = EditorGUILayout.Popup(_selectedTypeIndex, _typesAsString);
-
-            // Display appropriate field for entering DefaultValue based on the selected type
-            Type selectedType = _types[_selectedTypeIndex];
-
-            if (selectedType != _previousSelectedType)
+            EditorGUI.BeginChangeCheck();
+            _dataType = (EnumDataType.DataType)EditorGUILayout.EnumPopup("Type", _dataType);
+            if (EditorGUI.EndChangeCheck())
             {
-                _defaultValue = GetDefaultForType(selectedType);
-                _previousSelectedType = selectedType; // Update the previous type
+                _defaultValue = GetDefaultValueForDataType(_dataType);
+                _defaultValueAsString = _defaultValue.ToString();
             }
 
             EditorGUILayout.LabelField("Set Default Value");
-            _defaultValue = GetInputFieldForType(selectedType, _defaultValue); // TODO Default Value cannot be null
+            EditorGUI.BeginChangeCheck();
+            _defaultValue = GetInputFieldForDataType(_dataType, _defaultValue); // TODO Default Value cannot be null
+            if (EditorGUI.EndChangeCheck())
+            {
+                _defaultValueAsString = _defaultValue.ToString();
+                
+            }
 
             // Optionally, a button to create the SaveVariable (not fully implemented here)
             if (GUILayout.Button("Create SaveVariable"))
             {
-                CreateAndSaveSaveVariable(_name, _collectionEnumTypes[_selectedCollectionEnumTypeIndex],
-                    selectedType, _defaultValue);
+                CreateSaveVariable(_collectionEnumTypes[_selectedCollectionEnumTypeIndex],
+                    _name, _description, _dataType, _defaultValueAsString);
             }
         }
 
@@ -100,62 +111,57 @@ namespace Noys.Save
         }
 
         // Method to provide a default value when the type changes
-        private object GetDefaultForType(Type type)
+        private object GetDefaultValueForDataType(EnumDataType.DataType dataType)
         {
-            if (type == typeof(int))
-                return 0;
-            if (type == typeof(float))
-                return 0f;
-            if (type == typeof(double))
-                return 0.0;
-            if (type == typeof(bool))
-                return false;
-            if (type == typeof(string))
-                return string.Empty;
-            if (type == typeof(List<int>))
-                return new List<int>();
-            if (type == typeof(DateTime))
-                return DateTime.Now;
-
-            return null; // Default to null if no specific match
+            switch (dataType)
+            {
+                case EnumDataType.DataType.Int:
+                    return new int();
+                case EnumDataType.DataType.Float:
+                    return new float();
+                case EnumDataType.DataType.Double:
+                    return new double();
+                case EnumDataType.DataType.Bool:
+                    return new bool();
+                case EnumDataType.DataType.String:
+                    return string.Empty;
+                case EnumDataType.DataType.DateTime:
+                    return DateTime.Now;
+                case EnumDataType.DataType.ListInt:
+                    return new List<int>();  
+                case EnumDataType.DataType.Null:
+                    return string.Empty;
+                default:
+                    return null;
+            }
         }
 
         // Method to dynamically render the correct input field based on the selected type
-        private object GetInputFieldForType(Type type, object currentValue)
+        private object GetInputFieldForDataType(EnumDataType.DataType dataType, object currentValue)
         {
-            if (type == typeof(int))
+            switch (dataType)
             {
-                return EditorGUILayout.IntField(currentValue != null ? (int)currentValue : 0);
+                case EnumDataType.DataType.Int:
+                    return EditorGUILayout.IntField(currentValue != null ? (int)currentValue : 0);
+                case EnumDataType.DataType.Float:
+                    return EditorGUILayout.FloatField(currentValue != null ? (float)currentValue : 0f);
+                case EnumDataType.DataType.Double:
+                    return EditorGUILayout.DoubleField(currentValue != null ? (double)currentValue : 0.0);
+                case EnumDataType.DataType.Bool:
+                    return EditorGUILayout.Toggle(currentValue != null ? (bool)currentValue : false);
+                case EnumDataType.DataType.String:
+                    return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
+                case EnumDataType.DataType.DateTime:
+                    string dateTimeStr = currentValue != null ? ((DateTime)currentValue).ToString("o") : DateTime.Now.ToString("o");
+                    string newDateTimeStr = EditorGUILayout.TextField(dateTimeStr);
+                    return DateTime.TryParse(newDateTimeStr, out DateTime result) ? result : DateTime.Now;
+                case EnumDataType.DataType.ListInt:
+                    return DisplayListOfInts(currentValue as List<int>);
+                case EnumDataType.DataType.Null:
+                    return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
+                default:
+                    return null;
             }
-            else if (type == typeof(float))
-            {
-                return EditorGUILayout.FloatField(currentValue != null ? (float)currentValue : 0f);
-            }
-            else if (type == typeof(double))
-            {
-                return EditorGUILayout.DoubleField(currentValue != null ? (double)currentValue : 0.0);
-            }
-            else if (type == typeof(string))
-            {
-                return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
-            }
-            else if (type == typeof(bool))
-            {
-                return EditorGUILayout.Toggle(currentValue != null ? (bool)currentValue : false);
-            }
-            else if (type == typeof(List<int>))
-            {
-                return DisplayListOfInts(currentValue as List<int>);
-            }
-            else if (type == typeof(DateTime))
-            {
-                string dateTimeStr = currentValue != null ? ((DateTime)currentValue).ToString("o") : DateTime.Now.ToString("o");
-                string newDateTimeStr = EditorGUILayout.TextField(dateTimeStr);
-                return DateTime.TryParse(newDateTimeStr, out DateTime result) ? result : DateTime.Now;
-            }
-
-            EditorGUILayout.LabelField($"No input field for type {type}");
-            return currentValue;
         }
 
         private List<int> DisplayListOfInts(List<int> list)
@@ -189,74 +195,19 @@ namespace Noys.Save
             return list;
         }
 
-        private void CreateAndSaveSaveVariable(string name, string collection, Type selectedType, object defaultValue)
+        private void CreateSaveVariable(string collection, string name, string description,
+            EnumDataType.DataType dataType, string defaultValue)
         {
-            ScriptableObject saveVariable = null;
-
-            if (selectedType == typeof(int))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableInt>();
-                variable.Value = (int)defaultValue;
-                variable.DefaultValue = (int)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(float))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableFloat>();
-                variable.Value = (float)defaultValue;
-                variable.DefaultValue = (float)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(double))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableDouble>();
-                variable.Value = (double)defaultValue;
-                variable.DefaultValue = (double)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(bool))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableBool>();
-                variable.Value = (bool)defaultValue;
-                variable.DefaultValue = (bool)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(string))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableString>();
-                variable.Value = (string)defaultValue;
-                variable.DefaultValue = (string)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(DateTime))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableDateTime>();
-                variable.Value = (DateTime)defaultValue;
-                variable.DefaultValue = (DateTime)defaultValue;
-                saveVariable = variable;
-            }
-            else if (selectedType == typeof(List<int>))
-            {
-                var variable = ScriptableObject.CreateInstance<SaveVariableListInt>();
-                variable.Value = (List<int>)defaultValue;
-                variable.DefaultValue = (List<int>)defaultValue;
-                saveVariable = variable;
-            }
-            else
-            {
-                Debug.LogError($"Unsupported type: {selectedType}");
-            }
-
-
-            // Set common properties
-            dynamic var = saveVariable;
-            var.GenerateGuid();
-            var.Collection = collection;
-            var.Name = name;
-            var.Type = selectedType.ToString();
+            SaveVariableBackup saveVariableBackup = CreateInstance<SaveVariableBackup>();
+            saveVariableBackup.GuidAsString = Guid.NewGuid().ToString();
+            saveVariableBackup.Collection = collection;
+            saveVariableBackup.Name = name;
+            saveVariableBackup.Description = description;
+            saveVariableBackup.DataType = dataType;
+            saveVariableBackup.DefaultValue = defaultValue;
 
             // Save the new SaveVariable as a .asset file
-            string assetPath = $"Assets/Resources/NoysSave/SaveVariables/{name}.asset";
+            string assetPath = $"Assets/SaveVariableBackups/{saveVariableBackup.GuidAsString}.asset";
             string directoryPath = Path.GetDirectoryName(assetPath);
 
             // Check if the directory exists, if not, create it
@@ -266,13 +217,27 @@ namespace Noys.Save
                 Debug.Log($"Directory created: {directoryPath}");
             }
 
-            AssetDatabase.CreateAsset(saveVariable, assetPath);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.CreateAsset(saveVariableBackup, assetPath);
 
+            Debug.Log($"SaveVariableBackup '{name}' of type {saveVariableBackup.DataType}" +
+                $" created and saved at {assetPath}");
+
+            SaveVariable saveVariable = new()
+            {
+                GuidAsString = saveVariableBackup.GuidAsString,
+                Collection = collection,
+                Name = name,
+                Description = description,
+                DataType = dataType,
+                DefaultValue = defaultValue,
+            };
+
+            NoysSave.Instance.SaveVariableController.AddSaveVariable(saveVariable);
+            EditorUtility.SetDirty(NoysSave.Instance.SaveVariableController);
+
+            AssetDatabase.SaveAssets();
             // Refresh the AssetDatabase to ensure it shows up in the project window
             AssetDatabase.Refresh();
-
-            Debug.Log($"SaveVariable '{name}' of type {selectedType.Name} created and saved at {assetPath}");
         }
     }
 }

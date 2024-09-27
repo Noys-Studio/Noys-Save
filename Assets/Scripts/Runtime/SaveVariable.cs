@@ -6,29 +6,28 @@ using UnityEngine;
 
 namespace Noys.Save
 {
-    public class SaveVariable<T> : SaveVariableBase
+    [Serializable]
+    public class SaveVariable
     {
-        public T Value;
-        public T DefaultValue;
+        [ReadOnly]
+        public string GuidAsString;
+        [ReadOnly]
+        public string Collection;
+        [ReadOnly]
+        public string Name;
+        [ReadOnly]
+        public string Description;
+        [ReadOnly]
+        public EnumDataType.DataType DataType;
+        [ReadOnly]
+        public string DefaultValue;
 
-        public override object GetDefaultValue()
+        public Guid Guid
         {
-            return DefaultValue;
-        }
-
-        public override object GetValue()
-        {
-            return Value;
-        }
-
-        public override void SetDefaultValue(object value)
-        {
-            DefaultValue = (T)value;
-        }
-
-        public override void SetValue(object value)
-        {
-            Value = (T)value;
+            get
+            {
+                return Guid.Parse(GuidAsString);
+            }
         }
     }
 }

@@ -22,11 +22,9 @@ namespace Noys.Save
             _useEncryption = useEncryption;
         }
 
-        public Dictionary<string, SimplifiedSaveVariableObject> Load()
+        public SaveVariableUserContainer Deserialize()
         {
             string fullPath = Path.Combine(_dataDirPath, _dataFileName);
-
-            Dictionary<string, SimplifiedSaveVariableObject> data = new();
 
             if (File.Exists(fullPath))
             {
@@ -47,18 +45,9 @@ namespace Noys.Save
                         dataToLoad = EncryptDecrypt(dataToLoad);
                     }
 
-                    SerializableDictionary<string, string> firstDeserialization =
-                        JsonUtility.FromJson<SerializableDictionary<string, string>>(dataToLoad);
-                    foreach (var kvp in firstDeserialization)
-                    {
-                        SaveVariableBase saveVariableBase = NoysSave.Instance.GetSaveVariableBase(kvp.Key);
-                        Type t = saveVariableBase.CastType();
-
-                        if (t ==  typeof(int))
-                        {
-
-                        }
-                    }
+                    SaveVariableUserContainer loadedData =
+                        JsonUtility.FromJson<SaveVariableUserContainer>(dataToLoad);
+                    return loadedData;
                 }
                 catch (Exception e)
                 {
@@ -66,10 +55,10 @@ namespace Noys.Save
                 }
             }
 
-            return data;
+            return null;
         }
 
-        public void Save(Dictionary<string, SaveVariableBase> data)
+        public void Serialize(List<SaveVariableUser> data)
         {
             string fullPath = Path.Combine(_dataDirPath, _dataFileName);
 
@@ -77,68 +66,9 @@ namespace Noys.Save
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
 
-                SerializableDictionary<string, string> serializableData = new();
-                
-                foreach (var kvp in data)
-                {
-                    string type = kvp.Value.TypeAsString;
-
-                    if (Type.GetType(type) == typeof(int))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableInt()
-                        {
-                            Value = (int)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(float))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableFloat()
-                        {
-                            Value = (float)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(double))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableDouble()
-                        {
-                            Value = (double)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(bool))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableBool()
-                        {
-                            Value = (bool)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(string))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableString()
-                        {
-                            Value = (string)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(List<int>))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableListInt()
-                        {
-                            Value = (List<int>)kvp.Value.GetValue()
-                        });
-                    }
-                    else if (Type.GetType(type) == typeof(DateTime))
-                    {
-                        serializableData[kvp.Key] = JsonUtility.ToJson(new SimplifiedSaveVariableDateTime()
-                        {
-                            Value = (DateTime)kvp.Value.GetValue()
-                        });
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"Unhandled type: {kvp.Value.TypeAsString}");
-                    }
-                }
-
-                string dataToStore = JsonUtility.ToJson(serializableData, true);
+                SaveVariableUserContainer container = new();
+                container.SaveVariablesUser = data;
+                string dataToStore = JsonUtility.ToJson(container, true);
 
                 if (_useEncryption)
                 {
