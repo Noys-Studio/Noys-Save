@@ -54,6 +54,10 @@ namespace Noys.Save
                     Debug.LogError("Error occured when trying to load data from file: " + fullPath + "\n" + e);
                 }
             }
+            else
+            {
+                Debug.LogWarning("Save file does not exist.");
+            }
 
             return null;
         }
@@ -100,39 +104,23 @@ namespace Noys.Save
 
             return modifiedData;
         }
-    }
 
-    public class SimplifiedSaveVariable<T>
-    {
-        public T Value;
-    }
+        public void DeleteFileFromPersistentDataPath()
+        {
+            // Construct the full file path in the persistent data folder
+            string filePath = Path.Combine(Application.persistentDataPath, _dataFileName);
 
-    [Serializable]
-    public class SimplifiedSaveVariableObject: SimplifiedSaveVariable<object> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableInt : SimplifiedSaveVariable<int> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableFloat : SimplifiedSaveVariable<float> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableDouble : SimplifiedSaveVariable<double> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableBool : SimplifiedSaveVariable<bool> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableString : SimplifiedSaveVariable<string> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableListInt : SimplifiedSaveVariable<List<int>> { }
-
-    [Serializable]
-    internal class SimplifiedSaveVariableDateTime : SimplifiedSaveVariable<DateTime> { }
-
-    public class ValueWrapper<T>
-    {
-        public T Value { get; set; }
+            // Check if the file exists
+            if (File.Exists(filePath))
+            {
+                // Delete the file
+                File.Delete(filePath);
+                Debug.Log($"File '{_dataFileName}' deleted successfully from persistent data path.");
+            }
+            else
+            {
+                Debug.LogWarning($"File '{_dataFileName}' does not exist in the persistent data path.");
+            }
+        }
     }
 }

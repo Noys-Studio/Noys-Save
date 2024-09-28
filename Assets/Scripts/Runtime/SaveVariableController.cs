@@ -62,16 +62,26 @@ namespace Noys.Save
 
         public SaveVariable GetSaveVariable(string name)
         {
-            Guid guid = _nameToSaveVariableGuid[name];
-            int idx = _guidToSaveVariableIdx[guid];
-            return _saveVariables[idx];
+            if (_nameToSaveVariableGuid.ContainsKey(name))
+            {
+                Guid guid = _nameToSaveVariableGuid[name];
+                int idx = _guidToSaveVariableIdx[guid];
+                return _saveVariables[idx];
+            }
+            
+            return null;
         }
 
         public SaveVariableUser GetSaveVariableUser(string name)
         {
-            Guid guid = _nameToSaveVariableGuid[name];
-            int idx = _guidToSaveVariableUserIdx[guid];
-            return _saveVariablesUser[idx];
+            if (_nameToSaveVariableGuid.ContainsKey(name))
+            {
+                Guid guid = _nameToSaveVariableGuid[name];
+                int idx = _guidToSaveVariableUserIdx[guid];
+                return _saveVariablesUser[idx];
+            }
+            
+            return null;
         }
 
 #if UNITY_EDITOR

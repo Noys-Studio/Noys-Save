@@ -66,7 +66,7 @@ namespace Noys.Save
             SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
             if (saveVariable == null)
             {
-                Debug.LogWarning($"SaveVariable with name: {name} not found dfffddd");
+                Debug.LogWarning($"SaveVariable with name: {name} not found");
                 return default;
             }
 
@@ -130,13 +130,23 @@ namespace Noys.Save
 
         public List<SaveVariableUser> GetDeserializedData()
         {
-            return _fileDataHandler.Deserialize().SaveVariablesUser;
+            SaveVariableUserContainer container = _fileDataHandler.Deserialize();
+            if (container != null)
+            {
+                return container.SaveVariablesUser;
+            }
+
+            return null;
         }
 
         public void Load()
         {
-            _saveVariableController.SaveVariablesUser = _fileDataHandler.Deserialize().SaveVariablesUser;
-            Debug.Log("Data loaded from disk");
+            SaveVariableUserContainer container = _fileDataHandler.Deserialize();
+            if (container != null)
+            {
+                _saveVariableController.SaveVariablesUser = container.SaveVariablesUser;
+                Debug.Log("Data loaded from disk");
+            }
         }
 
         public void Save()
@@ -148,6 +158,11 @@ namespace Noys.Save
         public void Save(List<SaveVariableUser> data)
         {
             _fileDataHandler.Serialize(data);
+        }
+
+        public void ResetSaveFile()
+        {
+            _fileDataHandler.DeleteFileFromPersistentDataPath();
         }
     }
 }

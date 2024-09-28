@@ -41,7 +41,6 @@ namespace Noys.Save
             {
                 EditorGUILayout.LabelField("Write the Name of the variable to delete");
                 _nameOfVariableToDelete = EditorGUILayout.TextField(_nameOfVariableToDelete);
-                // Example: Add a button to reset intValue to 0
                 if (GUILayout.Button("Delete Variable"))
                 {
                     saveVariableController.DeleteVariable(_nameOfVariableToDelete);
@@ -73,7 +72,6 @@ namespace Noys.Save
                         _defaultValueAsString = _defaultValue.ToString();
                     }
 
-                    // Example: Add a button to reset intValue to 0
                     if (GUILayout.Button("Update Variable"))
                     {
                         EditorUtility.SetDirty(saveVariableController); // Mark as dirty to save changes
@@ -81,6 +79,12 @@ namespace Noys.Save
                 }
             }
             EditorGUILayout.Space();
+            EditorGUILayout.Space();
+
+            if (GUILayout.Button("Delete Save File"))
+            {
+                NoysSave.Instance.ResetSaveFile();
+            }
         }
     }
 }
