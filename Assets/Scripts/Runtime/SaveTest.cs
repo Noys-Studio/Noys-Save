@@ -6,97 +6,80 @@ using TMPro;
 using Sirenix.OdinInspector;
 using Unity.VisualScripting;
 
-public class TestClass
+namespace Noys.Save
 {
-    public string Name;
-    public string Description;
-}
-
-public struct TestStruct
-{
-    public string Name;
-    public string Description;
-}
-
-public enum TestEnum
-{
-    TestOne,
-    TestTwo,
-    TestThree, 
-    TestFour
-}
-
-public class SaveTest : MonoBehaviour
-{
-    [SerializeField]
-    private int _intValueToSet = 0;
-    [SerializeField]
-    private float _floatValueToSet;
-    [SerializeField]
-    private double _doubleValueToSet;
-    [SerializeField]
-    private bool _boolValueToSet;
-    [SerializeField]
-    private string _stringValueToSet;
-
-    [Button("Test Set Int")]
-    private void TestSetInt()
+    public class SaveTest : MonoBehaviour
     {
-        NoysSave.Instance.SetValue("Int", _intValueToSet);
-    }
+        [SerializeField]
+        private int _intValueToSet = 0;
+        [SerializeField]
+        private float _floatValueToSet;
+        [SerializeField]
+        private double _doubleValueToSet;
+        [SerializeField]
+        private bool _boolValueToSet;
+        [SerializeField]
+        private string _stringValueToSet;
 
-    // Float
-    [Button("Test Set Float")]
-    private void TestSetFloat()
-    {
-        NoysSave.Instance.SetValue("Float", _floatValueToSet);
-    }
+        [Button("Test Set Int")]
+        private void TestSetInt()
+        {
+            NoysSave.Instance.SetValue("Int", _intValueToSet);
+        }
 
-    // Double
-    [Button("Test Set Double")]
-    private void TestSetDouble()
-    {
-        NoysSave.Instance.SetValue("Double", _doubleValueToSet);
-    }
+        // Float
+        [Button("Test Set Float")]
+        private void TestSetFloat()
+        {
+            NoysSave.Instance.SetValue("Float", _floatValueToSet);
+        }
 
-    // Bool
-    [Button("Test Set Bool")]
-    private void TestSetBool()
-    {
-        NoysSave.Instance.SetValue("Bool", _boolValueToSet);
-    }
+        // Double
+        [Button("Test Set Double")]
+        private void TestSetDouble()
+        {
+            NoysSave.Instance.SetValue("Double", _doubleValueToSet);
+        }
 
-    // String
-    [Button("Test Set String")]
-    private void TestSetString()
-    {
-        NoysSave.Instance.SetValue("String", _stringValueToSet);
-    }
+        // Bool
+        [Button("Test Set Bool")]
+        private void TestSetBool()
+        {
+            NoysSave.Instance.SetValue("Bool", _boolValueToSet);
+        }
 
-    [Button("Test Get")]
-    private void TestGet()
-    {
-        int int_ = NoysSave.Instance.GetValue<int>("Int");
-        Debug.Log(int_);
-        float float_ = NoysSave.Instance.GetValue<float>("Float");
-        Debug.Log(float_);
-        double double_ = NoysSave.Instance.GetValue<double>("Double");
-        Debug.Log(double_);
-        bool bool_ = NoysSave.Instance.GetValue<bool>("Bool");
-        Debug.Log(bool_);
-        string string_ = NoysSave.Instance.GetValue<string>("String");
-        Debug.Log(string_);
-    }
+        // String
+        [Button("Test Set String")]
+        private void TestSetString()
+        {
+            NoysSave.Instance.SetValue("String", _stringValueToSet);
+        }
 
-    [Button("Test Save")]
-    private void TestSave()
-    {
-        NoysSave.Instance.Save();
-    }
+        [Button("Test Get")]
+        private void TestGet()
+        {
+            int int_ = NoysSave.Instance.GetValue<int>("Int");
+            Debug.Log(int_);
+            float float_ = NoysSave.Instance.GetValue<float>("Float");
+            Debug.Log(float_);
+            double double_ = NoysSave.Instance.GetValue<double>("Double");
+            Debug.Log(double_);
+            bool bool_ = NoysSave.Instance.GetValue<bool>("Bool");
+            Debug.Log(bool_);
+            string string_ = NoysSave.Instance.GetValue<string>("String");
+            Debug.Log(string_);
+        }
 
-    [Button("Test Load")]
-    private void TestLoad()
-    {
-        NoysSave.Instance.Load();
+        [Button("Test Save")]
+        private void TestSave()
+        {
+            NoysSave.Instance.Save();
+        }
+
+        [Button("Test Load")]
+        private void TestLoad()
+        {
+            NoysSave.Instance.Load();
+        }
     }
 }

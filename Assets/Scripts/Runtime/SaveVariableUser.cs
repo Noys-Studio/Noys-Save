@@ -3,17 +3,20 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[Serializable]
-public class SaveVariableUser
+namespace Noys.Save
 {
-    public string GuidAsString;
-    public string Value;
-
-    public Guid Guid
+    [Serializable]
+    public class SaveVariableUser
     {
-        get
+        public string GuidAsString;
+        public string Value;
+
+        public Guid Guid
         {
-            return Guid.Parse(GuidAsString);
+            get
+            {
+                return Guid.Parse(GuidAsString);
+            }
         }
     }
 }

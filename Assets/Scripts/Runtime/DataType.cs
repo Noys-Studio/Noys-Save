@@ -64,5 +64,30 @@ namespace Noys.Save
 
             return null;
         }
+
+        public static object GetDefaultValueForDataType(EnumDataType.DataType dataType)
+        {
+            switch (dataType)
+            {
+                case EnumDataType.DataType.Int:
+                    return new int();
+                case EnumDataType.DataType.Float:
+                    return new float();
+                case EnumDataType.DataType.Double:
+                    return new double();
+                case EnumDataType.DataType.Bool:
+                    return new bool();
+                case EnumDataType.DataType.String:
+                    return string.Empty;
+                case EnumDataType.DataType.DateTime:
+                    return DateTime.Now;
+                case EnumDataType.DataType.ListInt:
+                    return new List<int>();
+                case EnumDataType.DataType.Null:
+                    return string.Empty;
+                default:
+                    return null;
+            }
+        }
     }
 }

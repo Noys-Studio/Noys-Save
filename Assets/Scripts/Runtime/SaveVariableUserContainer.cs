@@ -4,8 +4,11 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using UnityEngine;
 
-[Serializable]
-public class SaveVariableUserContainer
+namespace Noys.Save
 {
-    public List<SaveVariableUser> SaveVariablesUser;
+    [Serializable]
+    public class SaveVariableUserContainer
+    {
+        public List<SaveVariableUser> SaveVariablesUser;
+    }
 }

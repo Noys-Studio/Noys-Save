@@ -1,0 +1,86 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.Build;
+
+namespace Noys.Save
+{
+    [CustomEditor(typeof(SaveVariableController))]
+    public class SaveVariableControllerEditor : UnityEditor.Editor
+    {
+        private bool _showRemoveVariable = false;
+        private string _nameOfVariableToDelete;
+
+        private bool _showChangeDefaultValue = false;
+        private string _nameOfVariableToUpdate;
+        private SaveVariable _variableToUpdate;
+        private object _defaultValue;
+        private string _defaultValueAsString;
+
+        public override void OnInspectorGUI()
+        {
+            // Get the target ScriptableObject
+            SaveVariableController saveVariableController = (SaveVariableController)target;
+
+            // Disable the GUI so that no list modifications can be made
+            GUI.enabled = false;
+            SerializedProperty saveVariablesList = serializedObject.FindProperty("_saveVariables");
+            EditorGUILayout.PropertyField(saveVariablesList, true);
+            GUI.enabled = true;
+
+            // Add custom GUI elements here
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Custom Actions", EditorStyles.boldLabel);
+            EditorGUILayout.Space();
+
+            _showRemoveVariable = EditorGUILayout.Foldout(_showRemoveVariable, "Delete Variable");
+
+            if (_showRemoveVariable)
+            {
+                EditorGUILayout.LabelField("Write the Name of the variable to delete");
+                _nameOfVariableToDelete = EditorGUILayout.TextField(_nameOfVariableToDelete);
+                // Example: Add a button to reset intValue to 0
+                if (GUILayout.Button("Delete Variable"))
+                {
+                    saveVariableController.DeleteVariable(_nameOfVariableToDelete);
+                    EditorUtility.SetDirty(saveVariableController); // Mark as dirty to save changes
+                }
+            }
+            EditorGUILayout.Space();
+
+            _showChangeDefaultValue = EditorGUILayout.Foldout(_showChangeDefaultValue,
+                "Update a Variable's Default Value");
+
+            if (_showChangeDefaultValue)
+            {
+                EditorGUILayout.LabelField("Write the Name of the variable to update");
+                _nameOfVariableToUpdate = EditorGUILayout.TextField(_nameOfVariableToUpdate);
+                if (GUILayout.Button("Look for the Variable"))
+                {
+                    _variableToUpdate = NoysSave.Instance.GetSaveVariable(_nameOfVariableToUpdate);
+                }
+                Debug.Log(_variableToUpdate);
+                if (_variableToUpdate != null)
+                {
+                    EditorGUILayout.LabelField("Define a new Default Value");
+                    EditorGUI.BeginChangeCheck();
+                    _defaultValue = HelpersEditor.GetInputFieldForDataType(
+                        _variableToUpdate.DataType, _defaultValue);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        _defaultValueAsString = _defaultValue.ToString();
+                    }
+
+                    // Example: Add a button to reset intValue to 0
+                    if (GUILayout.Button("Update Variable"))
+                    {
+                        EditorUtility.SetDirty(saveVariableController); // Mark as dirty to save changes
+                    }
+                }
+            }
+            EditorGUILayout.Space();
+        }
+    }
+}

@@ -11,7 +11,6 @@ namespace Noys.Save
 {
     public class NoysSave
     {
-        private string _saveVariablesPath = "NoysSave/SaveVariables";
         private string _saveFileName = "sf.ns";
         private bool _useEncryption = false;
 
@@ -59,22 +58,22 @@ namespace Noys.Save
                 AssetDatabase.Refresh();
             }
 
-            _saveVariableController.Initialize(_fileDataHandler);
+            _saveVariableController.Initialize();
         }
 
-        public T GetValue<T>(string key)
+        public T GetValue<T>(string name)
         {
-            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(key);
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
             if (saveVariable == null)
             {
-                Debug.LogWarning($"SaveVariable with name: {key} not found dfffddd");
+                Debug.LogWarning($"SaveVariable with name: {name} not found dfffddd");
                 return default;
             }
 
-            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(key);
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(name);
             if (saveVariableUser == null)
             {
-                Debug.LogWarning($"SaveVariableUser with name: {key} not found");
+                Debug.LogWarning($"SaveVariableUser with name: {name} not found");
                 return default;
             }
 
@@ -83,7 +82,7 @@ namespace Noys.Save
             {
                 if (String.IsNullOrEmpty(saveVariableUser.Value))
                 {
-                    Debug.LogWarning($"You are trying to access SaveVariableUser {key}, " +
+                    Debug.LogWarning($"You are trying to access SaveVariableUser {name}, " +
                         $"but the Value is empty");
                     return default;
                 }
@@ -96,19 +95,19 @@ namespace Noys.Save
             } 
         }
 
-        public void SetValue<T>(string key, T value)
+        public void SetValue<T>(string name, T value)
         {
-            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(key);
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
             if (saveVariable == null)
             {
-                Debug.LogWarning($"SaveVariable with name: {key} not found");
+                Debug.LogWarning($"SaveVariable with name: {name} not found");
                 return;
             }
 
-            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(key);
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(name);
             if (saveVariableUser == null)
             {
-                Debug.LogWarning($"SaveVariableUser with name: {key} not found");
+                Debug.LogWarning($"SaveVariableUser with name: {name} not found");
                 return;
             }
 
@@ -124,6 +123,16 @@ namespace Noys.Save
             }
         }
 
+        public SaveVariable GetSaveVariable(string name)
+        {
+            return _saveVariableController.GetSaveVariable(name);
+        }
+
+        public List<SaveVariableUser> GetDeserializedData()
+        {
+            return _fileDataHandler.Deserialize().SaveVariablesUser;
+        }
+
         public void Load()
         {
             _saveVariableController.SaveVariablesUser = _fileDataHandler.Deserialize().SaveVariablesUser;
@@ -134,6 +143,11 @@ namespace Noys.Save
         {
             _fileDataHandler.Serialize(_saveVariableController.SaveVariablesUser);
             Debug.Log("Data saved to disk");
+        }
+
+        public void Save(List<SaveVariableUser> data)
+        {
+            _fileDataHandler.Serialize(data);
         }
     }
 }

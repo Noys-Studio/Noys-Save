@@ -2,6 +2,8 @@ using Sirenix.OdinInspector;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data;
+using UnityEditor;
 using UnityEngine;
 
 namespace Noys.Save
@@ -11,13 +13,6 @@ namespace Noys.Save
     {
         [SerializeField]
         private List<SaveVariable> _saveVariables;
-
-        [Button("Reset Save Variables")]
-        private void ResetSaveVariables()
-        {
-            _saveVariables.Clear();
-        }
-
         [NonSerialized]
         private Dictionary<Guid, int> _guidToSaveVariableIdx;
         [NonSerialized]
@@ -34,7 +29,7 @@ namespace Noys.Save
             set { _saveVariablesUser = value; }
         }
 
-        public void Initialize(FileDataHandler fileDataHandler)
+        public void Initialize()
         {
             if (_saveVariables == null)
             {
@@ -65,6 +60,21 @@ namespace Noys.Save
             }
         }
 
+        public SaveVariable GetSaveVariable(string name)
+        {
+            Guid guid = _nameToSaveVariableGuid[name];
+            int idx = _guidToSaveVariableIdx[guid];
+            return _saveVariables[idx];
+        }
+
+        public SaveVariableUser GetSaveVariableUser(string name)
+        {
+            Guid guid = _nameToSaveVariableGuid[name];
+            int idx = _guidToSaveVariableUserIdx[guid];
+            return _saveVariablesUser[idx];
+        }
+
+#if UNITY_EDITOR
         public void AddSaveVariable(SaveVariable saveVariable)
         {
             _saveVariables.Add(saveVariable);
@@ -82,18 +92,57 @@ namespace Noys.Save
             NoysSave.Instance.Save();
         }
 
-        public SaveVariable GetSaveVariable(string name)
+        public void DeleteVariable(string name)
         {
-            Guid guid = _nameToSaveVariableGuid[name];
-            int idx = _guidToSaveVariableIdx[guid];
-            return _saveVariables[idx];
+            Initialize();
+
+            if (_nameToSaveVariableGuid.ContainsKey(name))
+            {
+                Guid guidToDelete = _nameToSaveVariableGuid[name];
+                int idxToDelete = _guidToSaveVariableIdx[guidToDelete];
+
+                _saveVariables.RemoveAt(idxToDelete);
+                DeleteSaveVariableBackupByGuid(guidToDelete);
+
+                List<SaveVariableUser> saveVariableUsers = NoysSave.Instance.GetDeserializedData();
+                saveVariableUsers.RemoveAt(idxToDelete);
+                NoysSave.Instance.Save(saveVariableUsers); // TODO Manage more than one save file
+            }
+            else
+            {
+                Debug.LogWarning($"SaveVariable with name {name} not found.");
+            }
         }
 
-        public SaveVariableUser GetSaveVariableUser(string name)
+        public static void DeleteSaveVariableBackupByGuid(Guid guidToDelete)
         {
-            Guid guid = _nameToSaveVariableGuid[name];
-            int idx = _guidToSaveVariableUserIdx[guid];
-            return _saveVariablesUser[idx];
+            // Get all ScriptableObject assets in the SaveVariableBackups folder
+            string[] guids = AssetDatabase.FindAssets("t:SaveVariableBackup",
+                new[] { "Assets/SaveVariableBackups" });
+
+            // Iterate over the found assets
+            foreach (string guid in guids)
+            {
+                // Get the asset path from the GUID
+                string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+
+                // Load the asset as a ScriptableObject
+                SaveVariableBackup saveVariableBackup = AssetDatabase.LoadAssetAtPath<SaveVariableBackup>(assetPath);
+
+                // Check if the asset's GuidAsString matches the one we want to delete
+                if (saveVariableBackup != null && saveVariableBackup.Guid == guidToDelete)
+                {
+                    // Delete the asset
+                    AssetDatabase.DeleteAsset(assetPath);
+                    Debug.Log($"Deleted asset at: {assetPath}");
+                    AssetDatabase.SaveAssets();
+                    AssetDatabase.Refresh();
+                    return; // Exit after deletion
+                }
+            }
+
+            Debug.Log("No asset found with the specified Guid.");
         }
+#endif
     }
 }

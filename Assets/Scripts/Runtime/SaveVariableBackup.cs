@@ -22,5 +22,7 @@ namespace Noys.Save
         public EnumDataType.DataType DataType;
         [ReadOnly]
         public string DefaultValue;
+
+        public Guid Guid => Guid.Parse(GuidAsString);
     }
 }
