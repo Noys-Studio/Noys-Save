@@ -12,6 +12,12 @@
 /Packages/packages-lock.json
 /ProjectSettings/ProjectVersion.txt
 
+# NoysSave
+/Assets/SaveVariableBackups
+/Assets/SaveVariableBackups.meta
+/Assets/Resources/NoysSave
+/Assets/Resources/NoysSave.meta
+
 # Plugins
 /Assets/Plugins.meta
 /Assets/Plugins/Sirenix/*

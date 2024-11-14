@@ -11,7 +11,7 @@ namespace Noys.Save
     public class SaveTest : MonoBehaviour
     {
         [SerializeField]
-        private int _intValueToSet = 0;
+        private int _playerLife = 0;
         [SerializeField]
         private float _floatValueToSet;
         [SerializeField]
@@ -24,7 +24,7 @@ namespace Noys.Save
         [Button("Test Set Int")]
         private void TestSetInt()
         {
-            NoysSave.Instance.SetValue("Int", _intValueToSet);
+            NoysSave.Instance.SetValue("PlayerLife", _playerLife);
         }
 
         // Float
@@ -58,8 +58,11 @@ namespace Noys.Save
         [Button("Test Get")]
         private void TestGet()
         {
-            int int_ = NoysSave.Instance.GetValue<int>("Int");
-            Debug.Log(int_);
+            int playerLife = NoysSave.Instance.GetValue<int>("PlayerLife");
+
+
+
+            Debug.Log(playerLife);
             float float_ = NoysSave.Instance.GetValue<float>("Float");
             Debug.Log(float_);
             double double_ = NoysSave.Instance.GetValue<double>("Double");
