@@ -16,7 +16,6 @@ namespace Noys.Save
         private Type[] _types;
         private string[] _typesAsString;
         private EnumDataType.DataType _dataType;
-        private int _selectedTypeIndex = 0;
         private string _name;
         private string _description;
         private string _defaultValueAsString;
