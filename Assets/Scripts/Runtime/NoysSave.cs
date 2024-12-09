@@ -151,7 +151,7 @@ namespace Noys.Save
 
         public void Save()
         {
-            _fileDataHandler.Serialize(_saveVariableController.SaveVariablesUser);
+            Save(_saveVariableController.SaveVariablesUser);
             Debug.Log("Data saved to disk");
         }
 
