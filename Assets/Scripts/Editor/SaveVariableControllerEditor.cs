@@ -59,7 +59,7 @@ namespace Noys.Save
                 {
                     _variableToUpdate = NoysSave.Instance.GetSaveVariable(_nameOfVariableToUpdate);
                 }
-                Debug.Log(_variableToUpdate);
+
                 if (_variableToUpdate != null)
                 {
                     EditorGUILayout.LabelField("Define a new Default Value");

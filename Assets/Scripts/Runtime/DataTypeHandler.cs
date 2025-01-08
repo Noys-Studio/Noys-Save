@@ -2,10 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
 
 namespace Noys.Save
 {
-    public static class EnumDataType
+    public static class DataTypeHandler
     {
         public enum DataType
         {
@@ -26,17 +27,17 @@ namespace Noys.Save
             if (incomingType == typeof(int))
                 return DataType.Int;
             if (incomingType == typeof(float))
-                return DataType.Int;
+                return DataType.Float;
             if (incomingType == typeof(double))
-                return DataType.Int;
+                return DataType.Double;
             if (incomingType == typeof(bool))
-                return DataType.Int;
+                return DataType.Bool;
             if (incomingType == typeof(string))
-                return DataType.Int;
+                return DataType.String;
             if (incomingType == typeof(DateTime))
-                return DataType.Int;
+                return DataType.DateTime;
             if (incomingType == typeof(List<int>))
-                return DataType.Int;
+                return DataType.ListInt;
             return DataType.Null;
         }
 
@@ -65,29 +66,62 @@ namespace Noys.Save
             return null;
         }
 
-        public static object GetDefaultValueForDataType(EnumDataType.DataType dataType)
+        public static object GetDefaultValueForDataType(DataTypeHandler.DataType dataType)
         {
             switch (dataType)
             {
-                case EnumDataType.DataType.Int:
+                case DataType.Int:
                     return new int();
-                case EnumDataType.DataType.Float:
+                case DataType.Float:
                     return new float();
-                case EnumDataType.DataType.Double:
+                case DataType.Double:
                     return new double();
-                case EnumDataType.DataType.Bool:
+                case DataType.Bool:
                     return new bool();
-                case EnumDataType.DataType.String:
+                case DataType.String:
                     return string.Empty;
-                case EnumDataType.DataType.DateTime:
+                case DataType.DateTime:
                     return DateTime.Now;
-                case EnumDataType.DataType.ListInt:
+                case DataType.ListInt:
                     return new List<int>();
-                case EnumDataType.DataType.Null:
+                case DataType.Null:
                     return string.Empty;
                 default:
                     return null;
             }
         }
+
+        public static string ConvertObjectToString(object value, DataType dataType)
+        {
+            switch (dataType)
+            {
+                case DataType.ListInt:
+                    List<int> list = value as List<int>;
+                    if (list != null)
+                    {
+                        return String.Join(",", list);
+                    }
+                    return String.Empty;
+                default:
+                    return value.ToString();
+            }
+        }
+
+        public static T ConvertStringToType<T>(string value)
+        {
+            object result;
+
+            if (typeof(T) == typeof(List<int>))
+            {
+                result = value.Split(',').Select(int.Parse).ToList();
+            }
+            else
+            {
+                result = Convert.ChangeType(value, typeof(T));
+            }
+
+            return (T)result;
+        }
+
     }
 }

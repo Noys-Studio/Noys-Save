@@ -8,27 +8,27 @@ namespace Noys.Save
 {
     public static class HelpersEditor
     {
-        public static object GetInputFieldForDataType(EnumDataType.DataType dataType, object currentValue)
+        public static object GetInputFieldForDataType(DataTypeHandler.DataType dataType, object currentValue)
         {
             switch (dataType)
             {
-                case EnumDataType.DataType.Int:
+                case DataTypeHandler.DataType.Int:
                     return EditorGUILayout.IntField(currentValue != null ? (int)currentValue : 0);
-                case EnumDataType.DataType.Float:
+                case DataTypeHandler.DataType.Float:
                     return EditorGUILayout.FloatField(currentValue != null ? (float)currentValue : 0f);
-                case EnumDataType.DataType.Double:
+                case DataTypeHandler.DataType.Double:
                     return EditorGUILayout.DoubleField(currentValue != null ? (double)currentValue : 0.0);
-                case EnumDataType.DataType.Bool:
+                case DataTypeHandler.DataType.Bool:
                     return EditorGUILayout.Toggle(currentValue != null ? (bool)currentValue : false);
-                case EnumDataType.DataType.String:
+                case DataTypeHandler.DataType.String:
                     return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
-                case EnumDataType.DataType.DateTime:
+                case DataTypeHandler.DataType.DateTime:
                     string dateTimeStr = currentValue != null ? ((DateTime)currentValue).ToString("o") : DateTime.Now.ToString("o");
                     string newDateTimeStr = EditorGUILayout.TextField(dateTimeStr);
                     return DateTime.TryParse(newDateTimeStr, out DateTime result) ? result : DateTime.Now;
-                case EnumDataType.DataType.ListInt:
+                case DataTypeHandler.DataType.ListInt:
                     return DisplayListOfInts(currentValue as List<int>);
-                case EnumDataType.DataType.Null:
+                case DataTypeHandler.DataType.Null:
                     return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
                 default:
                     return null;

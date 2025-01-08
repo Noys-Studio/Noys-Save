@@ -19,7 +19,7 @@ namespace Noys.Save
         [ReadOnly]
         public string Description;
         [ReadOnly]
-        public EnumDataType.DataType DataType;
+        public DataTypeHandler.DataType DataType;
         [ReadOnly]
         public string DefaultValue;
 

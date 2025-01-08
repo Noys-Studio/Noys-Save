@@ -15,7 +15,7 @@ namespace Noys.Save
         private int _selectedCollectionEnumTypeIndex = 0;
         private Type[] _types;
         private string[] _typesAsString;
-        private EnumDataType.DataType _dataType;
+        private DataTypeHandler.DataType _dataType;
         private string _name;
         private string _description;
         private string _defaultValueAsString;
@@ -53,11 +53,11 @@ namespace Noys.Save
 
             EditorGUILayout.LabelField("Select a Type");
             EditorGUI.BeginChangeCheck();
-            _dataType = (EnumDataType.DataType)EditorGUILayout.EnumPopup("Type", _dataType);
+            _dataType = (DataTypeHandler.DataType)EditorGUILayout.EnumPopup("Type", _dataType);
             if (EditorGUI.EndChangeCheck())
             {
-                _defaultValue = EnumDataType.GetDefaultValueForDataType(_dataType);
-                _defaultValueAsString = _defaultValue.ToString();
+                _defaultValue = DataTypeHandler.GetDefaultValueForDataType(_dataType);
+                _defaultValueAsString = DataTypeHandler.ConvertObjectToString(_defaultValue, _dataType);
             }
 
             EditorGUILayout.LabelField("Set Default Value");
@@ -65,7 +65,7 @@ namespace Noys.Save
             _defaultValue = HelpersEditor.GetInputFieldForDataType(_dataType, _defaultValue);
             if (EditorGUI.EndChangeCheck())
             {
-                _defaultValueAsString = _defaultValue.ToString();
+                _defaultValueAsString = DataTypeHandler.ConvertObjectToString(_defaultValue, _dataType);
                 
             }
 
@@ -110,7 +110,7 @@ namespace Noys.Save
         }
 
         private void CreateSaveVariable(string collection, string name, string description,
-            EnumDataType.DataType dataType, string defaultValue)
+            DataTypeHandler.DataType dataType, string defaultValueAsString)
         {
             SaveVariableBackup saveVariableBackup = CreateInstance<SaveVariableBackup>();
             saveVariableBackup.GuidAsString = Guid.NewGuid().ToString();
@@ -118,7 +118,7 @@ namespace Noys.Save
             saveVariableBackup.Name = name;
             saveVariableBackup.Description = description;
             saveVariableBackup.DataType = dataType;
-            saveVariableBackup.DefaultValue = defaultValue;
+            saveVariableBackup.DefaultValue = defaultValueAsString;
 
             // Save the new SaveVariable as a .asset file
             string assetPath = $"Assets/SaveVariableBackups/{saveVariableBackup.GuidAsString}.asset";
@@ -143,7 +143,7 @@ namespace Noys.Save
                 Name = name,
                 Description = description,
                 DataType = dataType,
-                DefaultValue = defaultValue,
+                DefaultValue = defaultValueAsString,
             };
 
             NoysSave.Instance.SaveVariableController.AddSaveVariable(saveVariable);

@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using TMPro.EditorUtilities;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 
@@ -77,7 +78,7 @@ namespace Noys.Save
                 return default;
             }
 
-            Type savedType = EnumDataType.GetTypeFromEnum(saveVariable.DataType);
+            Type savedType = DataTypeHandler.GetTypeFromEnum(saveVariable.DataType);
             if (savedType == typeof(T))
             {
                 if (String.IsNullOrEmpty(saveVariableUser.Value))
@@ -86,7 +87,7 @@ namespace Noys.Save
                         $"but the Value is empty");
                     return default;
                 }
-                return (T)Convert.ChangeType(saveVariableUser.Value, typeof(T));
+                return DataTypeHandler.ConvertStringToType<T>(saveVariableUser.Value);
             }
             else
             {
@@ -111,10 +112,10 @@ namespace Noys.Save
                 return;
             }
 
-            Type savedType = EnumDataType.GetTypeFromEnum(saveVariable.DataType);
+            Type savedType = DataTypeHandler.GetTypeFromEnum(saveVariable.DataType);
             if (savedType == typeof(T))
             {
-                saveVariableUser.Value = value.ToString();
+                saveVariableUser.Value = DataTypeHandler.ConvertObjectToString(value, saveVariable.DataType);
             }
             else
             {
