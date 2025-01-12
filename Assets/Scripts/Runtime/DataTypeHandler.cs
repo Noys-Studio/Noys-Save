@@ -18,27 +18,7 @@ namespace Noys.Save
             String = 4,
             DateTime = 5,
             ListInt = 6,
-        }
-
-        public static DataType GetEnumFromType<T>(T type)
-        {
-            Type incomingType = typeof(T);
-
-            if (incomingType == typeof(int))
-                return DataType.Int;
-            if (incomingType == typeof(float))
-                return DataType.Float;
-            if (incomingType == typeof(double))
-                return DataType.Double;
-            if (incomingType == typeof(bool))
-                return DataType.Bool;
-            if (incomingType == typeof(string))
-                return DataType.String;
-            if (incomingType == typeof(DateTime))
-                return DataType.DateTime;
-            if (incomingType == typeof(List<int>))
-                return DataType.ListInt;
-            return DataType.Null;
+            ListString = 7,
         }
 
         public static Type GetTypeFromEnum(DataType dataType)
@@ -59,6 +39,8 @@ namespace Noys.Save
                     return typeof(DateTime);
                 case DataType.ListInt:
                     return typeof(List<int>);
+                case DataType.ListString:
+                    return typeof(List<string>);
                 case DataType.Null:
                     return typeof(string);
             }
@@ -84,6 +66,8 @@ namespace Noys.Save
                     return DateTime.Now;
                 case DataType.ListInt:
                     return new List<int>();
+                case DataType.ListString:
+                    return new List<string>();
                 case DataType.Null:
                     return string.Empty;
                 default:
@@ -96,10 +80,17 @@ namespace Noys.Save
             switch (dataType)
             {
                 case DataType.ListInt:
-                    List<int> list = value as List<int>;
-                    if (list != null)
+                    List<int> listInt = value as List<int>;
+                    if (listInt != null)
                     {
-                        return String.Join(",", list);
+                        return String.Join(",", listInt);
+                    }
+                    return String.Empty;
+                case DataType.ListString:
+                    List<string> listString = value as List<string>;
+                    if (listString != null )
+                    {
+                        return String.Join(",", listString);
                     }
                     return String.Empty;
                 default:
@@ -114,6 +105,10 @@ namespace Noys.Save
             if (typeof(T) == typeof(List<int>))
             {
                 result = value.Split(',').Select(int.Parse).ToList();
+            }
+            else if (typeof(T) == typeof(List<string>))
+            {
+                result = value.Split(',').Select((x) => x.ToString()).ToList();
             }
             else
             {
