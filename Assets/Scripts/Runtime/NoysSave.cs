@@ -79,6 +79,7 @@ namespace Noys.Save
             }
 
             Type savedType = DataTypeHandler.GetTypeFromEnum(saveVariable.DataType);
+            Debug.Log(savedType);
             if (savedType == typeof(T))
             {
                 if (String.IsNullOrEmpty(saveVariableUser.Value))
@@ -94,6 +95,41 @@ namespace Noys.Save
                 throw new InvalidOperationException($"SaveVariable {saveVariable.Name}" +
                     $"is not of type {typeof(T)}.");
             } 
+        }
+
+        public List<T> GetValueAsGenericList<T>(string name)
+        {
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
+            if (saveVariable == null)
+            {
+                Debug.LogWarning($"SaveVariable with name: {name} not found");
+                return default;
+            }
+
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(name);
+            if (saveVariableUser == null)
+            {
+                Debug.LogWarning($"SaveVariableUser with name: {name} not found");
+                return default;
+            }
+
+            if (String.IsNullOrEmpty(saveVariableUser.Value))
+            {
+                Debug.LogWarning($"You are trying to access SaveVariableUser {name}, " +
+                    $"but the Value is empty");
+                return default;
+            }
+
+            try
+            {
+                List<string> strings = DataTypeHandler.ConvertStringToType<List<string>>(saveVariableUser.Value);
+                return DataTypeHandler.ConvertJsonStringListToGenericList<T>(strings);
+            }
+            catch
+            {
+                throw new InvalidOperationException($"Could not deserialize SaveVariable {saveVariable.Name}" +
+                    $"to List of {typeof(T)}.");
+            }
         }
 
         public void SetValue<T>(string name, T value)
@@ -119,8 +155,35 @@ namespace Noys.Save
             }
             else
             {
-                throw new InvalidOperationException($"SaveVariable {saveVariable.Name}" +
+                throw new InvalidOperationException($"SaveVariable {saveVariable.Name} " +
                     $"is not of type {typeof(T)}.");
+            }
+        }
+
+        public void SetValueFromGenericList<T>(string name, List<T> value)
+        {
+            SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
+            if (saveVariable == null)
+            {
+                Debug.LogWarning($"SaveVariable with name: {name} not found");
+                return;
+            }
+
+            SaveVariableUser saveVariableUser = _saveVariableController.GetSaveVariableUser(name);
+            if (saveVariableUser == null)
+            {
+                Debug.LogWarning($"SaveVariableUser with name: {name} not found");
+                return;
+            }
+
+            try
+            {
+                List<string> listAsStrings = DataTypeHandler.ConvertGenericListToJsonStringList(value);
+                saveVariableUser.Value = DataTypeHandler.ConvertObjectToString(listAsStrings, DataTypeHandler.DataType.ListString);
+            }
+            catch
+            {
+                throw new InvalidOperationException($"Could not serialize {saveVariable.Name}. Something went wrong.");
             }
         }
 

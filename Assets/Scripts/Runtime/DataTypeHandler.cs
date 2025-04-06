@@ -83,14 +83,14 @@ namespace Noys.Save
                     List<int> listInt = value as List<int>;
                     if (listInt != null)
                     {
-                        return String.Join(",", listInt);
+                        return String.Join("|", listInt);
                     }
                     return String.Empty;
                 case DataType.ListString:
                     List<string> listString = value as List<string>;
                     if (listString != null )
                     {
-                        return String.Join(",", listString);
+                        return String.Join("|", listString);
                     }
                     return String.Empty;
                 default:
@@ -104,11 +104,11 @@ namespace Noys.Save
 
             if (typeof(T) == typeof(List<int>))
             {
-                result = value.Split(',').Select(int.Parse).ToList();
+                result = value.Split('|').Select(int.Parse).ToList();
             }
             else if (typeof(T) == typeof(List<string>))
             {
-                result = value.Split(',').Select((x) => x.ToString()).ToList();
+                result = value.Split('|').Select((x) => x.ToString()).ToList();
             }
             else
             {
@@ -118,5 +118,40 @@ namespace Noys.Save
             return (T)result;
         }
 
+        public static List<string> ConvertGenericListToJsonStringList<T>(List<T> value)
+        {
+            try
+            {
+                List<string> strings = new();
+                foreach (T item in value)
+                {
+                    strings.Add(JsonUtility.ToJson(item));
+                }
+
+                return strings;
+            }
+            catch
+            {
+                throw new InvalidOperationException($"Something went wrong while serializing list of {typeof(T)}.");
+            }
+        }
+
+        public static List<T> ConvertJsonStringListToGenericList<T>(List<string> value)
+        {
+            try
+            {
+                List<T> genericList = new();
+                foreach (string item in value)
+                {
+                    genericList.Add(JsonUtility.FromJson<T>(item));
+                }
+
+                return genericList;
+            }
+            catch
+            {
+                throw new InvalidOperationException($"Something went wrong while deserializing list of {typeof(T)}.");
+            }
+        }
     }
 }

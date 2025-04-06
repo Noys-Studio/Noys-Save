@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 
@@ -27,7 +28,17 @@ namespace Noys.Save
                     string newDateTimeStr = EditorGUILayout.TextField(dateTimeStr);
                     return DateTime.TryParse(newDateTimeStr, out DateTime result) ? result : DateTime.Now;
                 case DataTypeHandler.DataType.ListInt:
-                    return DisplayListOfInts(currentValue as List<int>);
+                    return DisplayList(
+                        currentValue as List<int>,
+                        (label, value) => EditorGUILayout.IntField(label, value),
+                        () => 0
+                    );
+                case DataTypeHandler.DataType.ListString:
+                    return DisplayList(
+                        currentValue as List<string>,
+                        (label, value) => EditorGUILayout.TextField(label, value),
+                        () => ""
+                    );
                 case DataTypeHandler.DataType.Null:
                     return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
                 default:
@@ -35,24 +46,24 @@ namespace Noys.Save
             }
         }
 
-        private static List<int> DisplayListOfInts(List<int> list)
+        private static List<T> DisplayList<T>(List<T> list, Func<string, T, T> fieldEditor, Func<T> defaultValueCreator)
         {
             if (list == null)
             {
-                list = new List<int>();
+                list = new List<T>();
             }
 
             // Display each element in the list
             for (int i = 0; i < list.Count; i++)
             {
-                list[i] = EditorGUILayout.IntField($"Element {i}", list[i]);
+                list[i] = fieldEditor($"Element {i}", list[i]);
             }
 
             // Buttons to add or remove elements
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Add Element"))
             {
-                list.Add(0); // Add a default int (0)
+                list.Add(defaultValueCreator()); // Add a default value
             }
             if (GUILayout.Button("Remove Element"))
             {

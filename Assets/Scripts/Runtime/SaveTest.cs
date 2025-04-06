@@ -8,6 +8,22 @@ using Unity.VisualScripting;
 
 namespace Noys.Save
 {
+    [System.Serializable]
+    public class TestClass
+    {
+        public int Int;
+        public float Float;
+        public string String;
+    }
+
+    [System.Serializable]
+    public struct TestStruct
+    {
+        public int Int; 
+        public float Float; 
+        public string String;
+    }
+
     public class SaveTest : MonoBehaviour
     {
         [SerializeField]
@@ -20,6 +36,14 @@ namespace Noys.Save
         private bool _boolValueToSet;
         [SerializeField]
         private string _stringValueToSet;
+        [SerializeField]
+        private List<int> _listIntValueToSet;
+        [SerializeField]
+        private List<string> _listStringValueToSet;
+        [SerializeField]
+        private List<TestClass> _listTestClassToSet;
+        [SerializeField]
+        private List<TestStruct> _listTestStructToSet;
 
         [Button("Test Set Int")]
         private void TestSetInt()
@@ -27,50 +51,107 @@ namespace Noys.Save
             NoysSave.Instance.SetValue("PlayerLife", _playerLife);
         }
 
-        // Float
         [Button("Test Set Float")]
         private void TestSetFloat()
         {
             NoysSave.Instance.SetValue("Float", _floatValueToSet);
         }
 
-        // Double
         [Button("Test Set Double")]
         private void TestSetDouble()
         {
             NoysSave.Instance.SetValue("Double", _doubleValueToSet);
         }
 
-        // Bool
         [Button("Test Set Bool")]
         private void TestSetBool()
         {
             NoysSave.Instance.SetValue("Bool", _boolValueToSet);
         }
 
-        // String
         [Button("Test Set String")]
         private void TestSetString()
         {
             NoysSave.Instance.SetValue("String", _stringValueToSet);
         }
 
+        [Button("Test Set List Int")]
+        private void TestSetListInt()
+        {
+            NoysSave.Instance.SetValue("ListInt", _listIntValueToSet);
+        }
+
+        [Button("Test Set List String")]
+        private void TestSetListString()
+        {
+            NoysSave.Instance.SetValue("ListString", _listStringValueToSet);
+        }
+
+        [Button("Test Set List Class")]
+        private void TestSetListClass()
+        {
+            NoysSave.Instance.SetValueFromGenericList("ListClass", _listTestClassToSet);
+        }
+
+        [Button("Test Set List Struct")]
+        private void TestSetListStruct()
+        {
+            NoysSave.Instance.SetValueFromGenericList("ListStruct", _listTestStructToSet);
+        }
+
         [Button("Test Get")]
         private void TestGet()
         {
-            int playerLife = NoysSave.Instance.GetValue<int>("PlayerLife");
+            //int playerLife = NoysSave.Instance.GetValue<int>("PlayerLife");
+            //Debug.Log(playerLife);
 
+            //float float_ = NoysSave.Instance.GetValue<float>("Float");
+            //Debug.Log(float_);
 
+            //double double_ = NoysSave.Instance.GetValue<double>("Double");
+            //Debug.Log(double_);
 
-            Debug.Log(playerLife);
-            float float_ = NoysSave.Instance.GetValue<float>("Float");
-            Debug.Log(float_);
-            double double_ = NoysSave.Instance.GetValue<double>("Double");
-            Debug.Log(double_);
-            bool bool_ = NoysSave.Instance.GetValue<bool>("Bool");
-            Debug.Log(bool_);
-            string string_ = NoysSave.Instance.GetValue<string>("String");
-            Debug.Log(string_);
+            //bool bool_ = NoysSave.Instance.GetValue<bool>("Bool");
+            //Debug.Log(bool_);
+
+            //string string_ = NoysSave.Instance.GetValue<string>("String");
+            //Debug.Log(string_);
+
+            List<int> listInt_ = NoysSave.Instance.GetValue<List<int>>("ListInt");
+            foreach (int item in listInt_)
+            {
+                Debug.Log(item);
+            }
+
+            List<string> listString_ = NoysSave.Instance.GetValue<List<string>>("ListString");
+            foreach (string item in listString_)
+            {
+                Debug.Log(item);
+            }
+
+            List<TestClass> listClass_ = NoysSave.Instance.GetValueAsGenericList<TestClass>("ListClass");
+
+            if (listClass_ != null )
+            {
+                foreach (var item in listClass_)
+                {
+                    Debug.Log(item.Int);
+                    Debug.Log(item.Float);
+                    Debug.Log(item.String);
+                }
+            }
+
+            List<TestStruct> listStruct_ = NoysSave.Instance.GetValueAsGenericList<TestStruct>("ListStruct");
+
+            if (listStruct_ != null )
+            {
+                foreach (var item in listStruct_)
+                {
+                    Debug.Log(item.Int);
+                    Debug.Log(item.Float);
+                    Debug.Log(item.String);
+                }
+            }
         }
 
         [Button("Test Save")]

@@ -13,8 +13,6 @@ namespace Noys.Save
     {
         private string[] _collectionEnumTypes;
         private int _selectedCollectionEnumTypeIndex = 0;
-        private Type[] _types;
-        private string[] _typesAsString;
         private DataTypeHandler.DataType _dataType;
         private string _name;
         private string _description;
@@ -22,7 +20,6 @@ namespace Noys.Save
 
         // Variable to hold the DefaultValue entered by the user
         private object _defaultValue;
-        private Type _previousSelectedType;
 
         [MenuItem("Noys/NoysSave/SaveVariable/Create New")]
         public static void ShowWindow()
@@ -33,10 +30,6 @@ namespace Noys.Save
         private void OnEnable()
         {
             _collectionEnumTypes = GetAllCollectionEnumTypes().ToArray();
-            _types = GetAllAvailableTypes().ToArray();
-            _typesAsString = _types.Select(t => t.Name).ToArray();
-            // Initialize the previous type to the first one
-            _previousSelectedType = _types[0];
         }
 
         private void OnGUI()
@@ -92,21 +85,6 @@ namespace Noys.Save
             }
 
             return collectionEnumTypes;
-        }
-
-        private List<Type> GetAllAvailableTypes()
-        {
-                return new List<Type>
-            {
-                // Primitive types
-                typeof(int), typeof(float), typeof(double), typeof(bool), typeof(string),
-
-                // Compound types
-                typeof(List<int>),
-
-                // System types for save-related data
-                typeof(DateTime)
-            };
         }
 
         private void CreateSaveVariable(string collection, string name, string description,

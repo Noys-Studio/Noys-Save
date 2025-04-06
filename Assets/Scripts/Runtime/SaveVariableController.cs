@@ -115,8 +115,12 @@ namespace Noys.Save
                 DeleteSaveVariableBackupByGuid(guidToDelete);
 
                 List<SaveVariableUser> saveVariableUsers = NoysSave.Instance.GetDeserializedData();
-                saveVariableUsers.RemoveAt(idxToDelete);
-                NoysSave.Instance.Save(saveVariableUsers); // TODO Manage more than one save file
+                if (saveVariableUsers != null)
+                {
+                    saveVariableUsers.RemoveAt(idxToDelete);
+                    NoysSave.Instance.Save(saveVariableUsers); // TODO Manage more than one save file
+                }
+                else Debug.LogWarning("No data found to deserialize.");
             }
             else
             {
