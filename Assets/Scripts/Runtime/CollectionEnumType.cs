@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Noys.Save
 {
-    [CreateAssetMenu(fileName = "CollectionEnumType_", menuName = "NoysSave/CollectionEnumType")]
+    [CreateAssetMenu(fileName = "CollectionEnumType", menuName = "NoysSave/CollectionEnumType")]
     public class CollectionEnumType : ScriptableObject
     {
     }

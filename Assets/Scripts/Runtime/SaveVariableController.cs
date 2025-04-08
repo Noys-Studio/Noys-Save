@@ -91,6 +91,21 @@ namespace Noys.Save
         }
 
 #if UNITY_EDITOR
+        public SaveVariableBackup GetSaveVariableBackup(string guid)
+        {
+            // We also need to update the corresponding SaveVariableBackup
+            string assetPath = $"Assets/SaveVariableBackups/{guid}.asset";
+            SaveVariableBackup saveVariableBackup = AssetDatabase.LoadAssetAtPath<SaveVariableBackup>(assetPath);
+
+            if (saveVariableBackup == null)
+            {
+                Debug.LogError($"SaveVariableBackup with GUID {guid} not found at path: {assetPath}");
+                return null;
+            }
+
+            return saveVariableBackup;
+        }
+
         public void AddSaveVariable(SaveVariable saveVariable)
         {
             _saveVariables.Add(saveVariable);

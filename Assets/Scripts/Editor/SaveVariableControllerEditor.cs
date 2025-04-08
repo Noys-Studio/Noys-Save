@@ -88,21 +88,19 @@ namespace Noys.Save
 
         public void UpdateSaveVariable(SaveVariable saveVariable, string defaultValueAsString)
         {
+            // Get the target ScriptableObject
+            SaveVariableController saveVariableController = (SaveVariableController)target;
+
             saveVariable.DefaultValue = defaultValueAsString;
 
             // We also need to update the corresponding SaveVariableBackup
-            string assetPath = $"Assets/SaveVariableBackups/{saveVariable.GuidAsString}.asset";
-            SaveVariableBackup saveVariableBackup = AssetDatabase.LoadAssetAtPath<SaveVariableBackup>(assetPath);
+            SaveVariableBackup saveVariableBackup = saveVariableController.GetSaveVariableBackup(saveVariable.GuidAsString);
 
-            if (saveVariableBackup == null)
+            if (saveVariableBackup != null)
             {
-                Debug.LogError($"SaveVariableBackup with GUID {saveVariable.GuidAsString} not found at path: {assetPath}");
-                return;
+                saveVariableBackup.DefaultValue = defaultValueAsString;
+                Debug.Log($"Updated SaveVariableBackup '{name}' (GUID: {saveVariable.GuidAsString})");
             }
-
-            saveVariableBackup.DefaultValue = defaultValueAsString;
-
-            Debug.Log($"Updated SaveVariableBackup '{name}' (GUID: {saveVariable.GuidAsString})");
 
             EditorUtility.SetDirty(saveVariableBackup);
             EditorUtility.SetDirty(NoysSave.Instance.SaveVariableController);

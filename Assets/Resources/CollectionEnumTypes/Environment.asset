@@ -10,6 +10,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c52dcc8f9f5047044a60607b1234233b, type: 3}
-  m_Name: Characters
+  m_Name: Environment
   m_EditorClassIdentifier: 
-  Name: Characters
