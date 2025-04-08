@@ -62,6 +62,12 @@ namespace Noys.Save
 
         public SaveVariable GetSaveVariable(string name)
         {
+            if (name == null)
+            {
+                Debug.LogWarning($"'name' parameter in 'GetSaveVaraiable' cannot be null");
+                return null;
+            }
+
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
                 Guid guid = _nameToSaveVariableGuid[name];

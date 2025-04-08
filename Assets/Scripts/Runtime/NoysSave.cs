@@ -12,12 +12,10 @@ namespace Noys.Save
 {
     public class NoysSave
     {
-        private string _saveFileName = "sf.ns";
-        private bool _useEncryption = false;
-
         // Static instance to hold the singleton
         private static NoysSave _instance;
         private static SaveVariableController _saveVariableController;
+        private static NoysSaveSettings _noysSaveSettings;
         private static FileDataHandler _fileDataHandler;
 
         // Public accessor for the instance
@@ -38,7 +36,6 @@ namespace Noys.Save
         // Private constructor to prevent external instantiation
         private NoysSave()
         {
-            _fileDataHandler = new FileDataHandler(Application.persistentDataPath, _saveFileName, _useEncryption);
             _saveVariableController =
                 Resources.Load<SaveVariableController>("NoysSave/SaveVariableController");
             if (_saveVariableController == null)
@@ -55,11 +52,66 @@ namespace Noys.Save
                 }
 
                 AssetDatabase.CreateAsset(_saveVariableController, savePath);
-                AssetDatabase.SaveAssets();
-                AssetDatabase.Refresh();
             }
 
+            _noysSaveSettings = Resources.Load<NoysSaveSettings>("NoysSave/NoysSaveSettings");
+            if (_noysSaveSettings == null)
+            {
+                _noysSaveSettings = ScriptableObject.CreateInstance<NoysSaveSettings>();
+
+                string savePath = "Assets/Resources/NoysSave/NoysSaveSettings.asset";
+                string directoryPath = Path.GetDirectoryName(savePath);
+
+                if (!Directory.Exists(directoryPath))
+                {
+                    Directory.CreateDirectory(directoryPath);
+                    Debug.Log($"Directory created: {directoryPath}");
+                }
+
+                AssetDatabase.CreateAsset(_saveVariableController, savePath);
+            }
+
+            string selectedSaveFile = "";
+
+            // Initialize if null
+            if (_noysSaveSettings.SaveFiles == null)
+            {
+                _noysSaveSettings.SaveFiles = new List<string>();
+            }
+
+            // If empty, add default
+            if (_noysSaveSettings.SaveFiles.Count == 0)
+            {
+                _noysSaveSettings.SaveFiles.Add("default");
+            }
+
+            // Set selected file (either existing or first item)
+            if (_noysSaveSettings.SelectedSaveFile != null)
+            {
+                selectedSaveFile = _noysSaveSettings.SelectedSaveFile;
+            }
+            else
+            {
+                _noysSaveSettings.SelectedSaveFile = _noysSaveSettings.SaveFiles[0];
+                selectedSaveFile = _noysSaveSettings.SelectedSaveFile;
+            }
+
+            _fileDataHandler = CreateFileDataHandler(selectedSaveFile);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
             _saveVariableController.Initialize();
+        }
+
+        private FileDataHandler CreateFileDataHandler(string fileName)
+        {
+            string fullFileName = fileName + ".ns";
+            return new FileDataHandler(Application.persistentDataPath, fullFileName, _noysSaveSettings.UseEncryption);
+        }
+
+        public void ChangeSaveFile(string fileName)
+        {
+            CreateFileDataHandler(fileName);
         }
 
         public T GetValue<T>(string name)
