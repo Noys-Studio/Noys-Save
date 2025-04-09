@@ -35,7 +35,7 @@ namespace Noys.Save
             _selectedCollectionEnumTypeIndex = EditorGUILayout.Popup(_selectedCollectionEnumTypeIndex,
                 _collectionEnumTypes);
 
-            EditorGUILayout.LabelField("Choose a Name"); // TODO Make sure the name doesn't exist yet
+            EditorGUILayout.LabelField("Choose a Name");
             _name = EditorGUILayout.TextField(_name);
 
             EditorGUILayout.LabelField("Choose a Description");
@@ -62,15 +62,39 @@ namespace Noys.Save
             // Optionally, a button to create the SaveVariable (not fully implemented here)
             if (GUILayout.Button("Create SaveVariable"))
             {
-                if (NoysSave.Instance.SaveVariableController.GetSaveVariable(_name) != null)
+                if (SaveVariableDataIsValid())
                 {
-                    Debug.LogError($"A SaveVariable with name {_name} already exists. Please choose a different name");
-                    return;
+                    CreateSaveVariable(_collectionEnumTypes[_selectedCollectionEnumTypeIndex],
+                        _name, _description, _dataType, _defaultValueAsString);
                 }
-
-                CreateSaveVariable(_collectionEnumTypes[_selectedCollectionEnumTypeIndex],
-                    _name, _description, _dataType, _defaultValueAsString);
             }
+        }
+
+        private bool SaveVariableDataIsValid()
+        {
+            bool _isValid = true;
+
+            if (_name == null)
+            {
+                Debug.LogError("Name is null. Please type a name for the SaveVariable.");
+                _isValid = false;
+            }
+
+            if (NoysSave.Instance.SaveVariableController.GetSaveVariable(_name) != null)
+            {
+                Debug.LogError($"A SaveVariable with name {_name} already exists. Please choose a different name");
+                _isValid = false;
+            }
+
+            if (_description == null)
+            {
+                Debug.LogError("Description is null. Please type a description for the SaveVariable.");
+                _isValid = false;
+            }
+
+            // TODO: Add validation for default value
+
+            return _isValid;
         }
 
         private List<string> GetAllCollectionEnumTypes()

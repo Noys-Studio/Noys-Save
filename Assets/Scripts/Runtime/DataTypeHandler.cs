@@ -101,7 +101,6 @@ namespace Noys.Save
         public static T ConvertStringToType<T>(string value)
         {
             object result;
-
             if (typeof(T) == typeof(List<int>))
             {
                 result = value.Split('|').Select(int.Parse).ToList();
