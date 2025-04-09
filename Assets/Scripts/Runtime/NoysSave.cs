@@ -276,6 +276,11 @@ namespace Noys.Save
             _fileDataHandler.Serialize(data);
         }
 
+        public async void SaveAsync(List<SaveVariableUser> data)
+        {
+            await _fileDataHandler.SerializeAsync(data);
+        }
+
         public void ResetSaveFile()
         {
             _fileDataHandler.DeleteFileFromPersistentDataPath();

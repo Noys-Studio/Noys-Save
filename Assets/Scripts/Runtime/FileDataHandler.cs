@@ -4,6 +4,7 @@ using UnityEngine;
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Noys.Save
 {
@@ -84,6 +85,37 @@ namespace Noys.Save
                     using (StreamWriter writer = new StreamWriter(stream))
                     {
                         writer.Write(dataToStore);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error ocurred when trying to save data to file: " + fullPath + "\n" + e);
+            }
+        }
+
+        public async Task SerializeAsync(List<SaveVariableUser> data)
+        {
+            string fullPath = Path.Combine(_dataDirPath, _dataFileName);
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+
+                SaveVariableUserContainer container = new();
+                container.SaveVariablesUser = data;
+                string dataToStore = JsonUtility.ToJson(container, true);
+
+                if (_useEncryption)
+                {
+                    dataToStore = EncryptDecrypt(dataToStore);
+                }
+
+                using (FileStream stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    using (StreamWriter writer = new StreamWriter(stream))
+                    {
+                        await writer.WriteAsync(dataToStore);
                     }
                 }
             }

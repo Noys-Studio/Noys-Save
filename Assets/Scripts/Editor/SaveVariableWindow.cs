@@ -62,6 +62,12 @@ namespace Noys.Save
             // Optionally, a button to create the SaveVariable (not fully implemented here)
             if (GUILayout.Button("Create SaveVariable"))
             {
+                if (NoysSave.Instance.SaveVariableController.GetSaveVariable(_name) != null)
+                {
+                    Debug.LogError($"A SaveVariable with name {_name} already exists. Please choose a different name");
+                    return;
+                }
+
                 CreateSaveVariable(_collectionEnumTypes[_selectedCollectionEnumTypeIndex],
                     _name, _description, _dataType, _defaultValueAsString);
             }
