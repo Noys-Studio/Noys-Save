@@ -17,6 +17,7 @@ namespace Noys.Save
         private static SaveVariableController _saveVariableController;
         private static NoysSaveSettings _noysSaveSettings;
         private static FileDataHandler _fileDataHandler;
+        private static string _selectedSaveFile;
 
         // Public accessor for the instance
         public static NoysSave Instance
@@ -71,47 +72,22 @@ namespace Noys.Save
                 AssetDatabase.CreateAsset(_saveVariableController, savePath);
             }
 
-            string selectedSaveFile = "";
-
-            // Initialize if null
-            if (_noysSaveSettings.SaveFiles == null)
-            {
-                _noysSaveSettings.SaveFiles = new List<string>();
-            }
-
-            // If empty, add default
-            if (_noysSaveSettings.SaveFiles.Count == 0)
-            {
-                _noysSaveSettings.SaveFiles.Add("default");
-            }
-
-            // Set selected file (either existing or first item)
-            if (_noysSaveSettings.SelectedSaveFile != null)
-            {
-                selectedSaveFile = _noysSaveSettings.SelectedSaveFile;
-            }
-            else
-            {
-                _noysSaveSettings.SelectedSaveFile = _noysSaveSettings.SaveFiles[0];
-                selectedSaveFile = _noysSaveSettings.SelectedSaveFile;
-            }
-
-            _fileDataHandler = CreateFileDataHandler(selectedSaveFile);
-
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+
             _saveVariableController.Initialize();
+        }
+
+        public void PrepareSaveFile(string fileName = null)
+        {
+            _selectedSaveFile = fileName;
+            _fileDataHandler = CreateFileDataHandler(_selectedSaveFile);
         }
 
         private FileDataHandler CreateFileDataHandler(string fileName)
         {
             string fullFileName = fileName + ".ns";
             return new FileDataHandler(Application.persistentDataPath, fullFileName, _noysSaveSettings.UseEncryption);
-        }
-
-        public void ChangeSaveFile(string fileName)
-        {
-            CreateFileDataHandler(fileName);
         }
 
         public T GetValue<T>(string name)
@@ -147,6 +123,21 @@ namespace Noys.Save
                 throw new InvalidOperationException($"SaveVariable {saveVariable.Name}" +
                     $"is not of type {typeof(T)}.");
             } 
+        }
+
+        public string GetPlayerPrefString(string name)
+        {
+            return PlayerPrefs.GetString(name);
+        }
+
+        public float GetPlayerPrefFloat(string name)
+        {
+            return PlayerPrefs.GetFloat(name);
+        }
+
+        public int GetPlayerPrefInt(string name)
+        {
+            return PlayerPrefs.GetInt(name);
         }
 
         public List<T> GetValueAsGenericList<T>(string name)
@@ -210,6 +201,21 @@ namespace Noys.Save
                 throw new InvalidOperationException($"SaveVariable {saveVariable.Name} " +
                     $"is not of type {typeof(T)}.");
             }
+        }
+
+        public void SetPlayerPref(string name, float value)
+        {
+            PlayerPrefs.SetFloat(name, value);
+        }
+
+        public void SetPlayerPref(string name, int value)
+        {
+            PlayerPrefs.SetInt(name, value);
+        }
+
+        public void SetPlayerPref(string name, string value)
+        {
+            PlayerPrefs.SetString(name, value);
         }
 
         public void SetValueFromGenericList<T>(string name, List<T> value)
