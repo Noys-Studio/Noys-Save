@@ -69,7 +69,7 @@ namespace Noys.Save
                     Debug.Log($"Directory created: {directoryPath}");
                 }
 
-                AssetDatabase.CreateAsset(_saveVariableController, savePath);
+                AssetDatabase.CreateAsset(_noysSaveSettings, savePath);
             }
 
             AssetDatabase.SaveAssets();
@@ -125,19 +125,24 @@ namespace Noys.Save
             } 
         }
 
-        public string GetPlayerPrefString(string name)
+        public string GetPlayerPrefString(string key, string defaultValue = "")
         {
-            return PlayerPrefs.GetString(name);
+            return PlayerPrefs.GetString(key, defaultValue);
         }
 
-        public float GetPlayerPrefFloat(string name)
+        public float GetPlayerPrefFloat(string key, float defaultValue = 0)
         {
-            return PlayerPrefs.GetFloat(name);
+            return PlayerPrefs.GetFloat(key, defaultValue);
         }
 
-        public int GetPlayerPrefInt(string name)
+        public int GetPlayerPrefInt(string key, int defaultValue = 0)
         {
-            return PlayerPrefs.GetInt(name);
+            return PlayerPrefs.GetInt(key, defaultValue);
+        }
+
+        public bool GetPlayerPrefBool(string key, bool defaultValue = false)
+        {
+            return PlayerPrefs.GetInt(key, defaultValue ? 1 : 0) == 1;
         }
 
         public List<T> GetValueAsGenericList<T>(string name)
@@ -203,19 +208,24 @@ namespace Noys.Save
             }
         }
 
-        public void SetPlayerPref(string name, float value)
+        public void SetPlayerPref(string key, float value)
         {
-            PlayerPrefs.SetFloat(name, value);
+            PlayerPrefs.SetFloat(key, value);
         }
 
-        public void SetPlayerPref(string name, int value)
+        public void SetPlayerPref(string key, int value)
         {
-            PlayerPrefs.SetInt(name, value);
+            PlayerPrefs.SetInt(key, value);
         }
 
-        public void SetPlayerPref(string name, string value)
+        public void SetPlayerPref(string key, string value)
         {
-            PlayerPrefs.SetString(name, value);
+            PlayerPrefs.SetString(key, value);
+        }
+
+        public void SetPlayerPref(string key, bool value)
+        {
+            PlayerPrefs.SetInt(key, value ? 1 : 0);
         }
 
         public void SetValueFromGenericList<T>(string name, List<T> value)
@@ -279,6 +289,8 @@ namespace Noys.Save
 
         public void Save(List<SaveVariableUser> data)
         {
+            if (_fileDataHandler == null) return;
+
             _fileDataHandler.Serialize(data);
         }
 
