@@ -299,7 +299,7 @@ namespace Noys.Save
             await _fileDataHandler.SerializeAsync(data);
         }
 
-        public void ResetSaveFile()
+        public void DeleteSaveFile()
         {
             _fileDataHandler.DeleteFileFromPersistentDataPath();
         }

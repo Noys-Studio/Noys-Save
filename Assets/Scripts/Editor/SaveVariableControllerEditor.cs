@@ -82,7 +82,7 @@ namespace Noys.Save
 
             if (GUILayout.Button("Delete Save File"))
             {
-                NoysSave.Instance.ResetSaveFile();
+                NoysSave.Instance.DeleteSaveFile();
             }
         }
 
