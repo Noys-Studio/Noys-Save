@@ -15,8 +15,8 @@ namespace Noys.Save
         }
 
         public abstract void FindObjects();
+        public abstract void Load();
         public abstract void Save();
-        public abstract void Initialize();
         public abstract void ResetValues();
     }
 }

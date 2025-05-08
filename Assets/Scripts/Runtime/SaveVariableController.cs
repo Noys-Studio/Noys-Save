@@ -68,6 +68,8 @@ namespace Noys.Save
                 return null;
             }
 
+            if (_nameToSaveVariableGuid == null) Initialize();
+
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
                 Guid guid = _nameToSaveVariableGuid[name];
@@ -80,6 +82,8 @@ namespace Noys.Save
 
         public SaveVariableUser GetSaveVariableUser(string name)
         {
+            if (_nameToSaveVariableGuid == null) Initialize();
+
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
                 Guid guid = _nameToSaveVariableGuid[name];

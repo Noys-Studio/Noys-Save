@@ -74,7 +74,10 @@ namespace Noys.Save
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
 
+        public void InitializeSaveVariableController()
+        {
             _saveVariableController.Initialize();
         }
 
@@ -107,7 +110,6 @@ namespace Noys.Save
             }
 
             Type savedType = DataTypeHandler.GetTypeFromEnum(saveVariable.DataType);
-            Debug.Log(savedType);
             if (savedType == typeof(T))
             {
                 if (String.IsNullOrEmpty(saveVariableUser.Value))
@@ -284,18 +286,21 @@ namespace Noys.Save
         public void Save()
         {
             Save(_saveVariableController.SaveVariablesUser);
-            Debug.Log("Data saved to disk");
         }
 
         public void Save(List<SaveVariableUser> data)
         {
             if (_fileDataHandler == null) return;
 
+            Debug.Log("Data saved to disk");
             _fileDataHandler.Serialize(data);
         }
 
         public async void SaveAsync(List<SaveVariableUser> data)
         {
+            if (_fileDataHandler == null) return;
+
+            Debug.Log("Data saved to disk");
             await _fileDataHandler.SerializeAsync(data);
         }
 
