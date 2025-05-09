@@ -14,9 +14,10 @@ namespace Noys.Save
             _defaultValues = defaultValues;
         }
 
-        public abstract void FindObjects();
-        public abstract void Load();
-        public abstract void Save();
-        public abstract void ResetValues();
+        public virtual void LoadModule() { }
+        public virtual void LoadData() { }
+        public virtual void SaveData() { }
+        public virtual void ResetData() { }
+        public virtual void UnloadModule() { }
     }
 }
