@@ -27,7 +27,7 @@ namespace Noys.Save
         private void OnEnable()
         {
             _collectionEnumTypes = GetAllCollectionEnumTypes().ToArray();
-            NoysSave.Instance.InitializeSaveVariableController();
+            NoysSave.Instance.InitializeSaveVariablesDictionaries();
         }
 
         private void OnGUI()

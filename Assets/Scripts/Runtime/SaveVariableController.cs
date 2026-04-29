@@ -29,12 +29,13 @@ namespace Noys.Save
             set { _saveVariablesUser = value; }
         }
 
-        public void Initialize()
+        public void InitializeSaveVariablesDictionaries()
         {
             if (_saveVariables == null)
             {
                 _saveVariables = new List<SaveVariable>();
             }
+
             _guidToSaveVariableIdx = new Dictionary<Guid, int>();
             _nameToSaveVariableGuid = new Dictionary<string, Guid>();
 
@@ -44,8 +45,15 @@ namespace Noys.Save
                 _guidToSaveVariableIdx.Add(sv.Guid, i);
                 _nameToSaveVariableGuid.Add(sv.Name, sv.Guid);
             }
+        }
 
-            _guidToSaveVariableUserIdx = new Dictionary<Guid, int>();
+        public void InitializeSaveVariablesUser()
+        {
+            if (_saveVariables == null)
+            {
+                _saveVariables = new List<SaveVariable>();
+            }
+
             _saveVariablesUser = new List<SaveVariableUser>();
             for (int i = 0; i < _saveVariables.Count; i++)
             {
@@ -56,7 +64,17 @@ namespace Noys.Save
                     Value = sv.DefaultValue,
                 };
                 _saveVariablesUser.Add(svu);
-                _guidToSaveVariableUserIdx.Add(svu.Guid, i);
+            }
+        }
+
+        public void InitializeSaveVariablesUserDictionary()
+        {
+            if (_saveVariablesUser == null) _saveVariablesUser = new();
+
+            _guidToSaveVariableUserIdx = new Dictionary<Guid, int>();
+            for (int i = 0; i < _saveVariablesUser.Count; i++)
+            {
+                _guidToSaveVariableUserIdx.Add(_saveVariablesUser[i].Guid, i);
             }
         }
 
@@ -67,8 +85,6 @@ namespace Noys.Save
                 Debug.LogWarning($"'name' parameter in 'GetSaveVaraiable' cannot be null");
                 return null;
             }
-
-            if (_nameToSaveVariableGuid == null) Initialize();
 
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
@@ -82,8 +98,6 @@ namespace Noys.Save
 
         public SaveVariableUser GetSaveVariableUser(string name)
         {
-            if (_nameToSaveVariableGuid == null) Initialize();
-
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
                 Guid guid = _nameToSaveVariableGuid[name];
@@ -129,7 +143,9 @@ namespace Noys.Save
 
         public void DeleteVariable(string name)
         {
-            Initialize();
+            if (_nameToSaveVariableGuid == null ||
+                _guidToSaveVariableIdx == null)
+                InitializeSaveVariablesDictionaries();
 
             if (_nameToSaveVariableGuid.ContainsKey(name))
             {
@@ -143,7 +159,7 @@ namespace Noys.Save
                 if (saveVariableUsers != null)
                 {
                     saveVariableUsers.RemoveAt(idxToDelete);
-                    NoysSave.Instance.Save(saveVariableUsers); // TODO Manage more than one save file
+                    NoysSave.Instance.Save(saveVariableUsers);
                 }
                 else Debug.LogWarning("No data found to deserialize.");
             }

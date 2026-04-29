@@ -1,10 +1,8 @@
-using Noys.Save;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using TMPro.EditorUtilities;
-using Unity.VisualScripting;
+using System.Threading.Tasks;
+using System.Xml.Serialization;
 using UnityEditor;
 using UnityEngine;
 
@@ -76,9 +74,19 @@ namespace Noys.Save
             AssetDatabase.Refresh();
         }
 
-        public void InitializeSaveVariableController()
+        public void InitializeSaveVariablesDictionaries()
         {
-            _saveVariableController.Initialize();
+            _saveVariableController.InitializeSaveVariablesDictionaries();
+        }
+
+        public void InitializeSaveVariablesUser()
+        {
+            _saveVariableController.InitializeSaveVariablesUser();
+        }
+
+        public void InitializeSaveVariablesUserDictionary()
+        {
+            _saveVariableController.InitializeSaveVariablesUserDictionary();
         }
 
         public void PrepareSaveFile(string fileName = null)
@@ -259,6 +267,7 @@ namespace Noys.Save
 
         public SaveVariable GetSaveVariable(string name)
         {
+            _saveVariableController.InitializeSaveVariablesDictionaries();
             return _saveVariableController.GetSaveVariable(name);
         }
 
@@ -296,7 +305,12 @@ namespace Noys.Save
             _fileDataHandler.Serialize(data);
         }
 
-        public async void SaveAsync(List<SaveVariableUser> data)
+        public async Task SaveAsync()
+        {
+            await SaveAsync(_saveVariableController.SaveVariablesUser);
+        }
+
+        public async Task SaveAsync(List<SaveVariableUser> data)
         {
             if (_fileDataHandler == null) return;
 
