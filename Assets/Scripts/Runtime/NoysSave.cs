@@ -122,8 +122,6 @@ namespace Noys.Save
             {
                 if (String.IsNullOrEmpty(saveVariableUser.Value))
                 {
-                    Debug.LogWarning($"You are trying to access SaveVariableUser {name}, " +
-                        $"but the Value is empty");
                     return default;
                 }
                 return DataTypeHandler.ConvertStringToType<T>(saveVariableUser.Value);

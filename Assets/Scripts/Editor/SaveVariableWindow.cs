@@ -28,6 +28,8 @@ namespace Noys.Save
         {
             _collectionEnumTypes = GetAllCollectionEnumTypes().ToArray();
             NoysSave.Instance.InitializeSaveVariablesDictionaries();
+            NoysSave.Instance.InitializeSaveVariablesUser();
+            NoysSave.Instance.InitializeSaveVariablesUserDictionary();
         }
 
         private void OnGUI()
@@ -102,8 +104,6 @@ namespace Noys.Save
         {
             // Load all CollectionEnumType ScriptableObjects from the Resources folder
             var allScriptableObjects = Resources.LoadAll<CollectionEnumType>("");
-
-            Debug.Log($"Found {allScriptableObjects.Length} CollectionEnumType objects in Resources.");
 
             List<string> collectionEnumTypes = new();
 
