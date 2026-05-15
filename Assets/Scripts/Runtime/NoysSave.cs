@@ -37,6 +37,7 @@ namespace Noys.Save
         {
             _saveVariableController =
                 Resources.Load<SaveVariableController>("NoysSave/SaveVariableController");
+#if UNITY_EDITOR
             if (_saveVariableController == null)
             {
                 _saveVariableController = ScriptableObject.CreateInstance<SaveVariableController>();
@@ -52,8 +53,11 @@ namespace Noys.Save
 
                 AssetDatabase.CreateAsset(_saveVariableController, savePath);
             }
+#endif
 
             _noysSaveSettings = Resources.Load<NoysSaveSettings>("NoysSave/NoysSaveSettings");
+
+#if UNITY_EDITOR
             if (_noysSaveSettings == null)
             {
                 _noysSaveSettings = ScriptableObject.CreateInstance<NoysSaveSettings>();
@@ -72,6 +76,7 @@ namespace Noys.Save
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+#endif
         }
 
         public void InitializeSaveVariablesDictionaries()
