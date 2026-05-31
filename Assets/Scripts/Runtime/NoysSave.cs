@@ -276,13 +276,20 @@ namespace Noys.Save
 
         public List<SaveVariableUser> GetDeserializedData()
         {
-            SaveVariableUserContainer container = _fileDataHandler.Deserialize();
-            if (container != null)
+            if (_fileDataHandler != null)
             {
-                return container.SaveVariablesUser;
+                SaveVariableUserContainer container = _fileDataHandler.Deserialize();
+                if (container != null)
+                {
+                    return container.SaveVariablesUser;
+                }
+            }
+            else
+            {
+                Debug.LogWarning("File Handler is not loaded. Delete save file manually.");
             }
 
-            return null;
+                return null;
         }
 
         public void Load()
