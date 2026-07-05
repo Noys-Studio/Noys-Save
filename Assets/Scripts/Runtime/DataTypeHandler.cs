@@ -14,11 +14,12 @@ namespace Noys.Save
             Int = 0,
             Float = 1,
             Double = 2,
-            Bool = 3,
-            String = 4,
-            DateTime = 5,
-            ListInt = 6,
-            ListString = 7,
+            Long = 3,
+            Bool = 4,
+            String = 5,
+            DateTime = 6,
+            ListInt = 7,
+            ListString = 8,
         }
 
         public static Type GetTypeFromEnum(DataType dataType)
@@ -31,6 +32,8 @@ namespace Noys.Save
                     return typeof(float);
                 case DataType.Double:
                     return typeof(double);
+                case DataType.Long:
+                    return typeof(long);
                 case DataType.Bool:
                     return typeof(bool);
                 case DataType.String:
@@ -58,6 +61,8 @@ namespace Noys.Save
                     return new float();
                 case DataType.Double:
                     return new double();
+                case DataType.Long:
+                    return new long();
                 case DataType.Bool:
                     return new bool();
                 case DataType.String:

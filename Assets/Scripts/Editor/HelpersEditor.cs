@@ -19,6 +19,8 @@ namespace Noys.Save
                     return EditorGUILayout.FloatField(currentValue != null ? (float)currentValue : 0f);
                 case DataTypeHandler.DataType.Double:
                     return EditorGUILayout.DoubleField(currentValue != null ? (double)currentValue : 0.0);
+                case DataTypeHandler.DataType.Long:
+                    return EditorGUILayout.LongField(currentValue != null ? (long)currentValue : 0);
                 case DataTypeHandler.DataType.Bool:
                     return EditorGUILayout.Toggle(currentValue != null ? (bool)currentValue : false);
                 case DataTypeHandler.DataType.String:
