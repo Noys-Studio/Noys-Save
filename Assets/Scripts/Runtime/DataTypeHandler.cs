@@ -14,12 +14,12 @@ namespace Noys.Save
             Int = 0,
             Float = 1,
             Double = 2,
-            Long = 3,
-            Bool = 4,
-            String = 5,
-            DateTime = 6,
-            ListInt = 7,
-            ListString = 8,
+            Bool = 3,
+            String = 4,
+            DateTime = 5,
+            ListInt = 6,
+            ListString = 7,
+            Long = 8,
         }
 
         public static Type GetTypeFromEnum(DataType dataType)
