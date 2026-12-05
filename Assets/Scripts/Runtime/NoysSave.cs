@@ -324,8 +324,10 @@ namespace Noys.Save
         {
             if (_fileDataHandler == null) return;
 
-            Debug.Log("Data saved to disk");
-            _fileDataHandler.Serialize(data);
+            if (_fileDataHandler.Serialize(data))
+            {
+                Debug.Log("Data saved to disk");
+            }
         }
 
         public async Task SaveAsync()
@@ -337,8 +339,10 @@ namespace Noys.Save
         {
             if (_fileDataHandler == null) return;
 
-            Debug.Log("Data saved to disk");
-            await _fileDataHandler.SerializeAsync(data);
+            if (await _fileDataHandler.SerializeAsync(data))
+            {
+                Debug.Log("Data saved to disk");
+            }
         }
 
         public void DeleteSaveFile()
