@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -26,9 +27,12 @@ namespace Noys.Save
                 case DataTypeHandler.DataType.String:
                     return EditorGUILayout.TextField(currentValue != null ? (string)currentValue : "");
                 case DataTypeHandler.DataType.DateTime:
-                    string dateTimeStr = currentValue != null ? ((DateTime)currentValue).ToString("o") : DateTime.Now.ToString("o");
+                    string dateTimeStr = currentValue != null
+                        ? ((DateTime)currentValue).ToString("o", CultureInfo.InvariantCulture)
+                        : DateTime.Now.ToString("o", CultureInfo.InvariantCulture);
                     string newDateTimeStr = EditorGUILayout.TextField(dateTimeStr);
-                    return DateTime.TryParse(newDateTimeStr, out DateTime result) ? result : DateTime.Now;
+                    return DateTime.TryParseExact(newDateTimeStr, "o", CultureInfo.InvariantCulture,
+                        DateTimeStyles.RoundtripKind, out DateTime result) ? result : DateTime.Now;
                 case DataTypeHandler.DataType.ListInt:
                     return DisplayList(
                         currentValue as List<int>,

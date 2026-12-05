@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using System.Linq;
 
@@ -80,15 +81,27 @@ namespace Noys.Save
             }
         }
 
+        // Values are always written and read with the invariant culture, so a save
+        // file loads the same way whatever language the player's system uses.
+        private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
         public static string ConvertObjectToString(object value, DataType dataType)
         {
             switch (dataType)
             {
+                case DataType.Float:
+                    // "R" (round-trip) so the number loads back exactly.
+                    return ((float)value).ToString("R", Invariant);
+                case DataType.Double:
+                    return ((double)value).ToString("R", Invariant);
+                case DataType.DateTime:
+                    // ISO 8601, e.g. 2026-12-05T14:30:00.0000000+01:00. Keeps full precision and the time zone.
+                    return ((DateTime)value).ToString("o", Invariant);
                 case DataType.ListInt:
                     List<int> listInt = value as List<int>;
                     if (listInt != null)
                     {
-                        return String.Join("|", listInt);
+                        return String.Join("|", listInt.Select(x => x.ToString(Invariant)));
                     }
                     return String.Empty;
                 case DataType.ListString:
@@ -99,7 +112,8 @@ namespace Noys.Save
                     }
                     return String.Empty;
                 default:
-                    return value.ToString();
+                    // Int, Long, Bool, String.
+                    return Convert.ToString(value, Invariant);
             }
         }
 
@@ -108,15 +122,28 @@ namespace Noys.Save
             object result;
             if (typeof(T) == typeof(List<int>))
             {
-                result = value.Split('|').Select(int.Parse).ToList();
+                result = value.Split('|').Select(x => int.Parse(x, NumberStyles.Integer, Invariant)).ToList();
             }
             else if (typeof(T) == typeof(List<string>))
             {
                 result = value.Split('|').Select((x) => x.ToString()).ToList();
             }
+            else if (typeof(T) == typeof(float))
+            {
+                result = float.Parse(value, NumberStyles.Float, Invariant);
+            }
+            else if (typeof(T) == typeof(double))
+            {
+                result = double.Parse(value, NumberStyles.Float, Invariant);
+            }
+            else if (typeof(T) == typeof(DateTime))
+            {
+                result = DateTime.ParseExact(value, "o", Invariant, DateTimeStyles.RoundtripKind);
+            }
             else
             {
-                result = Convert.ChangeType(value, typeof(T));
+                // Int, Long, Bool, String.
+                result = Convert.ChangeType(value, typeof(T), Invariant);
             }
 
             return (T)result;
