@@ -183,31 +183,40 @@ namespace Noys.Save
             NoysSave.Instance.Save();
         }
 
+        /// <summary>
+        /// Deletes a variable definition and its backup asset, and removes its value from memory.
+        /// The save file is not edited here: the next Load() drops values for variables that
+        /// no longer exist, and the next Save() writes the file without them.
+        /// </summary>
         public void DeleteVariable(string name)
         {
+            if (string.IsNullOrEmpty(name))
+            {
+                Debug.LogWarning("'name' parameter in 'DeleteVariable' cannot be null or empty");
+                return;
+            }
+
             if (_nameToSaveVariableGuid == null ||
                 _guidToSaveVariableIdx == null)
                 InitializeSaveVariablesDictionaries();
 
-            if (_nameToSaveVariableGuid.ContainsKey(name))
-            {
-                Guid guidToDelete = _nameToSaveVariableGuid[name];
-                int idxToDelete = _guidToSaveVariableIdx[guidToDelete];
-
-                _saveVariables.RemoveAt(idxToDelete);
-                DeleteSaveVariableBackupByGuid(guidToDelete);
-
-                List<SaveVariableUser> saveVariableUsers = NoysSave.Instance.GetDeserializedData();
-                if (saveVariableUsers != null)
-                {
-                    saveVariableUsers.RemoveAt(idxToDelete);
-                    NoysSave.Instance.Save(saveVariableUsers);
-                }
-                else Debug.LogWarning("No data found to deserialize.");
-            }
-            else
+            if (!_nameToSaveVariableGuid.TryGetValue(name, out Guid guidToDelete))
             {
                 Debug.LogWarning($"SaveVariable with name {name} not found.");
+                return;
+            }
+
+            _saveVariables.RemoveAt(_guidToSaveVariableIdx[guidToDelete]);
+            // Removing an item shifts the later ones, so the lookups must be rebuilt.
+            InitializeSaveVariablesDictionaries();
+            DeleteSaveVariableBackupByGuid(guidToDelete);
+
+            if (_saveVariablesUser != null)
+            {
+                _saveVariablesUser.RemoveAll(svu => svu != null &&
+                    Guid.TryParse(svu.GuidAsString, out Guid guid) &&
+                    guid == guidToDelete);
+                InitializeSaveVariablesUserDictionary();
             }
         }
 

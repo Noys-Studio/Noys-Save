@@ -42,8 +42,17 @@ namespace Noys.Save
                 _nameOfVariableToDelete = EditorGUILayout.TextField(_nameOfVariableToDelete);
                 if (GUILayout.Button("Delete Variable"))
                 {
-                    saveVariableController.DeleteVariable(_nameOfVariableToDelete);
-                    EditorUtility.SetDirty(saveVariableController); // Mark as dirty to save changes
+                    if (NoysSave.Instance.GetSaveVariable(_nameOfVariableToDelete) == null)
+                    {
+                        Debug.LogWarning($"SaveVariable with name {_nameOfVariableToDelete} not found.");
+                    }
+                    else if (EditorUtility.DisplayDialog("Delete Save Variable",
+                        $"Delete '{_nameOfVariableToDelete}'? This deletes its backup asset and can't be undone.",
+                        "Delete", "Cancel"))
+                    {
+                        saveVariableController.DeleteVariable(_nameOfVariableToDelete);
+                        EditorUtility.SetDirty(saveVariableController); // Mark as dirty to save changes
+                    }
                 }
             }
             EditorGUILayout.Space();
