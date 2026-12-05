@@ -67,6 +67,48 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Builds the player's values from the variable definitions, using the loaded values where they exist.
+        /// The definitions are the source of truth: a variable added after the file was saved gets its
+        /// default value, and saved values for variables that no longer exist are dropped.
+        /// Values are matched by GUID, so the order in the file does not matter.
+        /// </summary>
+        /// <param name="loaded">Values read from the save file, or null if there is no file.</param>
+        public void MergeLoadedValues(List<SaveVariableUser> loaded)
+        {
+            if (_saveVariables == null)
+            {
+                _saveVariables = new List<SaveVariable>();
+            }
+
+            Dictionary<Guid, string> savedValues = new Dictionary<Guid, string>();
+            if (loaded != null)
+            {
+                foreach (SaveVariableUser svu in loaded)
+                {
+                    // Skip broken entries. If a GUID appears twice, the first value wins.
+                    if (svu != null &&
+                        Guid.TryParse(svu.GuidAsString, out Guid guid) &&
+                        !savedValues.ContainsKey(guid))
+                    {
+                        savedValues.Add(guid, svu.Value);
+                    }
+                }
+            }
+
+            _saveVariablesUser = new List<SaveVariableUser>(_saveVariables.Count);
+            foreach (SaveVariable sv in _saveVariables)
+            {
+                _saveVariablesUser.Add(new SaveVariableUser()
+                {
+                    GuidAsString = sv.GuidAsString,
+                    Value = savedValues.TryGetValue(sv.Guid, out string savedValue) ? savedValue : sv.DefaultValue,
+                });
+            }
+
+            InitializeSaveVariablesUserDictionary();
+        }
+
         public void InitializeSaveVariablesUserDictionary()
         {
             if (_saveVariablesUser == null) _saveVariablesUser = new();

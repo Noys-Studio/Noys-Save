@@ -292,14 +292,27 @@ namespace Noys.Save
                 return null;
         }
 
+        /// <summary>
+        /// Loads the selected save file and merges it with the current variable definitions.
+        /// Variables missing from the file get their default value. If there is no file,
+        /// every variable gets its default value. Call PrepareSaveFile first.
+        /// </summary>
         public void Load()
         {
-            SaveVariableUserContainer container = _fileDataHandler.Deserialize();
-            if (container != null)
+            _saveVariableController.InitializeSaveVariablesDictionaries();
+
+            List<SaveVariableUser> loaded = null;
+            if (_fileDataHandler != null)
             {
-                _saveVariableController.SaveVariablesUser = container.SaveVariablesUser;
-                Debug.Log("Data loaded from disk");
+                loaded = _fileDataHandler.Deserialize()?.SaveVariablesUser;
             }
+            else
+            {
+                Debug.LogWarning("No save file selected. Call PrepareSaveFile before Load. Using default values.");
+            }
+
+            _saveVariableController.MergeLoadedValues(loaded);
+            Debug.Log(loaded != null ? "Data loaded from disk" : "No save data loaded. Using default values.");
         }
 
         public void Save()
