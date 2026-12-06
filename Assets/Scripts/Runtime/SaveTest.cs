@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Noys.Save;
 using TMPro;
-using Sirenix.OdinInspector;
 using Unity.VisualScripting;
 
 namespace Noys.Save
@@ -45,61 +44,61 @@ namespace Noys.Save
         [SerializeField]
         private List<TestStruct> _listTestStructToSet;
 
-        [Button("Test Set Int")]
+        [ContextMenu("Test Set Int")]
         private void TestSetInt()
         {
             NoysSave.Instance.SetValue("PlayerLife", _playerLife);
         }
 
-        [Button("Test Set Float")]
+        [ContextMenu("Test Set Float")]
         private void TestSetFloat()
         {
             NoysSave.Instance.SetValue("Float", _floatValueToSet);
         }
 
-        [Button("Test Set Double")]
+        [ContextMenu("Test Set Double")]
         private void TestSetDouble()
         {
             NoysSave.Instance.SetValue("Double", _doubleValueToSet);
         }
 
-        [Button("Test Set Bool")]
+        [ContextMenu("Test Set Bool")]
         private void TestSetBool()
         {
             NoysSave.Instance.SetValue("Bool", _boolValueToSet);
         }
 
-        [Button("Test Set String")]
+        [ContextMenu("Test Set String")]
         private void TestSetString()
         {
             NoysSave.Instance.SetValue("String", _stringValueToSet);
         }
 
-        [Button("Test Set List Int")]
+        [ContextMenu("Test Set List Int")]
         private void TestSetListInt()
         {
             NoysSave.Instance.SetValue("ListInt", _listIntValueToSet);
         }
 
-        [Button("Test Set List String")]
+        [ContextMenu("Test Set List String")]
         private void TestSetListString()
         {
             NoysSave.Instance.SetValue("ListString", _listStringValueToSet);
         }
 
-        [Button("Test Set List Class")]
+        [ContextMenu("Test Set List Class")]
         private void TestSetListClass()
         {
             NoysSave.Instance.SetValueFromGenericList("ListClass", _listTestClassToSet);
         }
 
-        [Button("Test Set List Struct")]
+        [ContextMenu("Test Set List Struct")]
         private void TestSetListStruct()
         {
             NoysSave.Instance.SetValueFromGenericList("ListStruct", _listTestStructToSet);
         }
 
-        [Button("Test Get")]
+        [ContextMenu("Test Get")]
         private void TestGet()
         {
             //int playerLife = NoysSave.Instance.GetValue<int>("PlayerLife");
@@ -154,13 +153,13 @@ namespace Noys.Save
             }
         }
 
-        [Button("Test Save")]
+        [ContextMenu("Test Save")]
         private void TestSave()
         {
             NoysSave.Instance.Save();
         }
 
-        [Button("Test Load")]
+        [ContextMenu("Test Load")]
         private void TestLoad()
         {
             NoysSave.Instance.Load();

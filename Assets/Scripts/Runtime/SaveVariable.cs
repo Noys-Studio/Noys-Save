@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,17 +8,17 @@ namespace Noys.Save
     [Serializable]
     public class SaveVariable
     {
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public string GuidAsString;
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public string Collection;
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public string Name;
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public string Description;
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public DataTypeHandler.DataType DataType;
-        [ReadOnly]
+        [ReadOnlyInInspector]
         public string DefaultValue;
 
         public Guid Guid
