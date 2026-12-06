@@ -85,6 +85,11 @@ namespace Noys.Save
             _saveVariableController.InitializeSaveVariablesDictionaries();
         }
 
+        /// <summary>
+        /// Resets ALL of the player's values to their defaults, in memory. Use it to start a new game.
+        /// To load an existing save, use Load() instead.
+        /// Careful: if Save() is called afterwards, the save file is overwritten with these defaults.
+        /// </summary>
         public void InitializeSaveVariablesUser()
         {
             _saveVariableController.InitializeSaveVariablesUser();

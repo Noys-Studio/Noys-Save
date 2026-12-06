@@ -28,8 +28,6 @@ namespace Noys.Save
         {
             _collectionEnumTypes = GetAllCollectionEnumTypes().ToArray();
             NoysSave.Instance.InitializeSaveVariablesDictionaries();
-            NoysSave.Instance.InitializeSaveVariablesUser();
-            NoysSave.Instance.InitializeSaveVariablesUserDictionary();
         }
 
         private void OnGUI()

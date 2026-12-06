@@ -48,6 +48,11 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Resets ALL of the player's values to their defaults, in memory. Use it to start a new game.
+        /// To load an existing save, use NoysSave.Load() instead.
+        /// Careful: if Save() is called afterwards, the save file is overwritten with these defaults.
+        /// </summary>
         public void InitializeSaveVariablesUser()
         {
             if (_saveVariables == null)
@@ -167,21 +172,30 @@ namespace Noys.Save
             return saveVariableBackup;
         }
 
+        /// <summary>
+        /// Adds a variable definition. This never writes the save file: the next Load()
+        /// gives the new variable its default value, and the next Save() writes it.
+        /// </summary>
         public void AddSaveVariable(SaveVariable saveVariable)
         {
-            _saveVariables.Add(saveVariable);
-            _guidToSaveVariableIdx.Add(saveVariable.Guid, _saveVariables.Count - 1);
-            _nameToSaveVariableGuid.Add(saveVariable.Name, saveVariable.Guid);
-
-            SaveVariableUser saveVariableUser = new()
+            if (_saveVariables == null)
             {
-                GuidAsString = saveVariable.GuidAsString,
-                Value = saveVariable.DefaultValue
-            };
-            _saveVariablesUser.Add(saveVariableUser);
-            _guidToSaveVariableUserIdx.Add(saveVariableUser.Guid, _saveVariablesUser.Count - 1);
+                _saveVariables = new List<SaveVariable>();
+            }
 
-            NoysSave.Instance.Save();
+            _saveVariables.Add(saveVariable);
+            InitializeSaveVariablesDictionaries();
+
+            // If a game session is loaded (e.g. in Play mode), add the value now so GetValue works right away.
+            if (_saveVariablesUser != null)
+            {
+                _saveVariablesUser.Add(new SaveVariableUser()
+                {
+                    GuidAsString = saveVariable.GuidAsString,
+                    Value = saveVariable.DefaultValue
+                });
+                InitializeSaveVariablesUserDictionary();
+            }
         }
 
         /// <summary>
