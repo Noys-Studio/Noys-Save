@@ -2,6 +2,8 @@
 
 A save system for Unity, built for and used in Crafted Mayhem's games.
 
+Written by Ramis Lao.
+
 Designers create save variables from an editor window. Code reads and writes them by name, with type checking. The save file is written safely, so a crash in the middle of a save can't destroy the player's progress.
 
 ![Creating a save variable in the editor window](Docs~/editor-window.gif)
@@ -32,6 +34,18 @@ https://github.com/Noys-Studio/Noys-Save.git
 ```
 
 You can also copy the repository into your project's `Assets` or `Packages` folder.
+
+## Try the sample
+
+The fastest way to see Noys Save working, without writing any code:
+
+1. In **Package Manager**, select **Noys Save**, open the **Samples** tab and click **Import** next to **Basic Usage**.
+2. Run **Noys > NoysSave > Samples > Create Sample Variables**. This adds the six variables the sample uses, in a collection called *Samples*.
+3. Open the **BasicUsage** scene and press **Play**.
+
+An on-screen panel lets you change a few values (coins, a name, a volume slider, unlocked levels and an inventory), then save, load, start a new game or delete the save. Stop the game, press Play again, and your values are still there. The sample uses its own save file, `sample.ns`, so it never touches your game's saves.
+
+When you're done, you can delete the sample's variables from the `SaveVariableController` asset's Inspector.
 
 ## Quick start
 

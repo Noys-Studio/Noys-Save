@@ -118,7 +118,13 @@ namespace Noys.Save
             return collectionEnumTypes;
         }
 
-        private void CreateSaveVariable(string collection, string name, string description,
+        /// <summary>
+        /// Creates a save variable: adds its definition to the SaveVariableController and writes its
+        /// SaveVariableBackup asset. Public so other editor tools (like the sample's setup menu) can use it.
+        /// Doesn't check for duplicate names: check with NoysSave.Instance.GetSaveVariable(name) first.
+        /// </summary>
+        /// <param name="defaultValueAsString">The default value as text; use DataTypeHandler.ConvertObjectToString.</param>
+        public static void CreateSaveVariable(string collection, string name, string description,
             DataTypeHandler.DataType dataType, string defaultValueAsString)
         {
             SaveVariableBackup saveVariableBackup = CreateInstance<SaveVariableBackup>();

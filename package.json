@@ -9,5 +9,12 @@
         "save system",
         "persistence",
         "serialization"
+    ],
+    "samples": [
+        {
+            "displayName": "Basic Usage",
+            "description": "An on-screen panel that saves and loads a few values (int, string, float, DateTime, a list, and a list of a custom class). Run Noys > NoysSave > Samples > Create Sample Variables first.",
+            "path": "Samples~/BasicUsage"
+        }
     ]
 }
