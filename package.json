@@ -1,0 +1,13 @@
+{
+    "name": "com.noysstudio.save",
+    "version": "1.0.0",
+    "displayName": "Noys Save",
+    "description": "A save system for Unity. Designers create save variables (name, collection, type, default value) from an editor window, and code reads and writes them by name with typed access. Supports lists of custom classes, multiple save files, async saving, crash-safe writes with a backup file, and optional compression.",
+    "unity": "6000.0",
+    "keywords": [
+        "save",
+        "save system",
+        "persistence",
+        "serialization"
+    ]
+}
