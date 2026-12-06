@@ -126,33 +126,51 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Returns the variable definition with this name, or null if there is none.
+        /// </summary>
         public SaveVariable GetSaveVariable(string name)
         {
             if (name == null)
             {
-                Debug.LogWarning($"'name' parameter in 'GetSaveVaraiable' cannot be null");
+                Debug.LogWarning($"'name' parameter in 'GetSaveVariable' cannot be null");
                 return null;
             }
 
-            if (_nameToSaveVariableGuid.ContainsKey(name))
+            if (_nameToSaveVariableGuid == null || _guidToSaveVariableIdx == null)
+                InitializeSaveVariablesDictionaries();
+
+            if (_nameToSaveVariableGuid.TryGetValue(name, out Guid guid) &&
+                _guidToSaveVariableIdx.TryGetValue(guid, out int idx))
             {
-                Guid guid = _nameToSaveVariableGuid[name];
-                int idx = _guidToSaveVariableIdx[guid];
                 return _saveVariables[idx];
             }
-            
+
             return null;
         }
 
+        /// <summary>
+        /// Returns the player's value for the variable with this name, or null if the variable
+        /// doesn't exist or no values are loaded yet.
+        /// </summary>
         public SaveVariableUser GetSaveVariableUser(string name)
         {
-            if (_nameToSaveVariableGuid.ContainsKey(name))
+            if (name == null)
             {
-                Guid guid = _nameToSaveVariableGuid[name];
-                int idx = _guidToSaveVariableUserIdx[guid];
+                Debug.LogWarning($"'name' parameter in 'GetSaveVariableUser' cannot be null");
+                return null;
+            }
+
+            if (_nameToSaveVariableGuid == null || _guidToSaveVariableIdx == null)
+                InitializeSaveVariablesDictionaries();
+
+            if (_guidToSaveVariableUserIdx != null &&
+                _nameToSaveVariableGuid.TryGetValue(name, out Guid guid) &&
+                _guidToSaveVariableUserIdx.TryGetValue(guid, out int idx))
+            {
                 return _saveVariablesUser[idx];
             }
-            
+
             return null;
         }
 

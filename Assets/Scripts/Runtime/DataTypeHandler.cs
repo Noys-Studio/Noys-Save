@@ -85,6 +85,28 @@ namespace Noys.Save
         // file loads the same way whatever language the player's system uses.
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
+        // Lists are stored as JSON, e.g. {"Items":["a|b","c"]}. JsonUtility escapes any character
+        // safely, and an empty list ({"Items":[]}) is different from a list with one empty string.
+        [Serializable]
+        private class IntListWrapper
+        {
+            public List<int> Items;
+        }
+
+        [Serializable]
+        private class StringListWrapper
+        {
+            public List<string> Items;
+        }
+
+        /// <summary>
+        /// True for the list types that load as an empty list when the stored value is empty.
+        /// </summary>
+        public static bool IsListType(Type type)
+        {
+            return type == typeof(List<int>) || type == typeof(List<string>);
+        }
+
         public static string ConvertObjectToString(object value, DataType dataType)
         {
             switch (dataType)
@@ -98,19 +120,9 @@ namespace Noys.Save
                     // ISO 8601, e.g. 2026-12-05T14:30:00.0000000+01:00. Keeps full precision and the time zone.
                     return ((DateTime)value).ToString("o", Invariant);
                 case DataType.ListInt:
-                    List<int> listInt = value as List<int>;
-                    if (listInt != null)
-                    {
-                        return String.Join("|", listInt.Select(x => x.ToString(Invariant)));
-                    }
-                    return String.Empty;
+                    return JsonUtility.ToJson(new IntListWrapper { Items = value as List<int> ?? new List<int>() });
                 case DataType.ListString:
-                    List<string> listString = value as List<string>;
-                    if (listString != null )
-                    {
-                        return String.Join("|", listString);
-                    }
-                    return String.Empty;
+                    return JsonUtility.ToJson(new StringListWrapper { Items = value as List<string> ?? new List<string>() });
                 default:
                     // Int, Long, Bool, String.
                     return Convert.ToString(value, Invariant);
@@ -122,11 +134,16 @@ namespace Noys.Save
             object result;
             if (typeof(T) == typeof(List<int>))
             {
-                result = value.Split('|').Select(x => int.Parse(x, NumberStyles.Integer, Invariant)).ToList();
+                // An empty value (e.g. an empty default) is an empty list.
+                result = String.IsNullOrEmpty(value)
+                    ? new List<int>()
+                    : JsonUtility.FromJson<IntListWrapper>(value)?.Items ?? new List<int>();
             }
             else if (typeof(T) == typeof(List<string>))
             {
-                result = value.Split('|').Select((x) => x.ToString()).ToList();
+                result = String.IsNullOrEmpty(value)
+                    ? new List<string>()
+                    : JsonUtility.FromJson<StringListWrapper>(value)?.Items ?? new List<string>();
             }
             else if (typeof(T) == typeof(float))
             {

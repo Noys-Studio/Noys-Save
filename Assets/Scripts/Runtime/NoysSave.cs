@@ -109,7 +109,10 @@ namespace Noys.Save
         private FileDataHandler CreateFileDataHandler(string fileName)
         {
             string fullFileName = fileName + ".ns";
-            return new FileDataHandler(Application.persistentDataPath, fullFileName, _noysSaveSettings.UseEncryption);
+            // Debug.isDebugBuild is true in the editor and in development builds:
+            // keep the file as readable JSON there, and compress it only in release builds.
+            bool compress = _noysSaveSettings.CompressInReleaseBuilds && !Debug.isDebugBuild;
+            return new FileDataHandler(Application.persistentDataPath, fullFileName, compress);
         }
 
         public T GetValue<T>(string name)
@@ -131,7 +134,8 @@ namespace Noys.Save
             Type savedType = DataTypeHandler.GetTypeFromEnum(saveVariable.DataType);
             if (savedType == typeof(T))
             {
-                if (String.IsNullOrEmpty(saveVariableUser.Value))
+                // Lists handle an empty value themselves: it loads as an empty list, not null.
+                if (String.IsNullOrEmpty(saveVariableUser.Value) && !DataTypeHandler.IsListType(typeof(T)))
                 {
                     return default;
                 }
@@ -180,11 +184,10 @@ namespace Noys.Save
                 return default;
             }
 
+            // An empty value (e.g. an empty default) is an empty list.
             if (String.IsNullOrEmpty(saveVariableUser.Value))
             {
-                Debug.LogWarning($"You are trying to access SaveVariableUser {name}, " +
-                    $"but the Value is empty");
-                return default;
+                return new List<T>();
             }
 
             try
@@ -278,24 +281,6 @@ namespace Noys.Save
         {
             _saveVariableController.InitializeSaveVariablesDictionaries();
             return _saveVariableController.GetSaveVariable(name);
-        }
-
-        public List<SaveVariableUser> GetDeserializedData()
-        {
-            if (_fileDataHandler != null)
-            {
-                SaveVariableUserContainer container = _fileDataHandler.Deserialize();
-                if (container != null)
-                {
-                    return container.SaveVariablesUser;
-                }
-            }
-            else
-            {
-                Debug.LogWarning("File Handler is not loaded. Delete save file manually.");
-            }
-
-                return null;
         }
 
         /// <summary>

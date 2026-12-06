@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,6 +16,10 @@ namespace Noys.Save
     /// Writes are safe against crashes: the data is written to a temp file first, then swapped in,
     /// and the previous save is kept as a backup. If the main file is missing or damaged,
     /// loading falls back to the backup.
+    ///
+    /// The file is either plain JSON (easy to read and debug) or GZip-compressed JSON (smaller, and not
+    /// readable in a text editor). Compression is obfuscation, not security: anyone can decompress it.
+    /// Loading detects the format by itself, so files in either format always load.
     /// </summary>
     public class FileDataHandler
     {
@@ -26,19 +32,18 @@ namespace Noys.Save
 
         private string _dataDirPath;
         private string _dataFileName;
-        private bool _useEncryption;
-        private readonly string encryptionCodeWord = "" +
-            "Hypersuperextraterramegamicroultrainfraantineoneuromultichronotransmogrificationopolis";
+        private bool _compress;
 
         private string FullPath => Path.Combine(_dataDirPath, _dataFileName);
         private string TempPath => FullPath + TempExtension;
         private string BackupPath => FullPath + BackupExtension;
 
-        public FileDataHandler(string dataDirPath, string dataFileName, bool useEncryption)
+        /// <param name="compress">True to write GZip-compressed files, false to write plain JSON.</param>
+        public FileDataHandler(string dataDirPath, string dataFileName, bool compress)
         {
             _dataDirPath = dataDirPath;
             _dataFileName = dataFileName;
-            _useEncryption = useEncryption;
+            _compress = compress;
         }
 
         /// <summary>
@@ -80,22 +85,9 @@ namespace Noys.Save
 
             try
             {
-                string dataToLoad = "";
+                string dataToLoad = DecodeFileContent(File.ReadAllBytes(path));
 
-                using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read))
-                {
-                    using (StreamReader reader = new StreamReader(stream))
-                    {
-                        dataToLoad = reader.ReadToEnd();
-                    }
-                }
-
-                if (_useEncryption)
-                {
-                    dataToLoad = EncryptDecrypt(dataToLoad);
-                }
-
-                // A half-written file is broken JSON, so FromJson throws and we end up in the catch.
+                // A half-written file fails to decompress or is broken JSON, so we end up in the catch.
                 SaveVariableUserContainer loadedData =
                     JsonUtility.FromJson<SaveVariableUserContainer>(dataToLoad);
 
@@ -122,18 +114,14 @@ namespace Noys.Save
             _writeLock.Wait();
             try
             {
-                string dataToStore = BuildFileContent(data);
+                byte[] dataToStore = BuildFileContent(data);
                 Directory.CreateDirectory(_dataDirPath);
 
                 using (FileStream stream = new FileStream(TempPath, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    using (StreamWriter writer = new StreamWriter(stream))
-                    {
-                        writer.Write(dataToStore);
-                        writer.Flush();
-                        // Make sure the data is on the disk, not just in memory, before we swap files.
-                        stream.Flush(true);
-                    }
+                    stream.Write(dataToStore, 0, dataToStore.Length);
+                    // Make sure the data is on the disk, not just in memory, before we swap files.
+                    stream.Flush(true);
                 }
 
                 ReplaceMainFileWithTemp();
@@ -156,7 +144,7 @@ namespace Noys.Save
         public async Task<bool> SerializeAsync(List<SaveVariableUser> data)
         {
             // Build the content now, on the caller's thread, so the data can't change while we write it.
-            string dataToStore;
+            byte[] dataToStore;
             try
             {
                 dataToStore = BuildFileContent(data);
@@ -176,12 +164,8 @@ namespace Noys.Save
 
                 using (FileStream stream = new FileStream(TempPath, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    using (StreamWriter writer = new StreamWriter(stream))
-                    {
-                        await writer.WriteAsync(dataToStore).ConfigureAwait(false);
-                        await writer.FlushAsync().ConfigureAwait(false);
-                        stream.Flush(true);
-                    }
+                    await stream.WriteAsync(dataToStore, 0, dataToStore.Length).ConfigureAwait(false);
+                    stream.Flush(true);
                 }
 
                 ReplaceMainFileWithTemp();
@@ -198,18 +182,53 @@ namespace Noys.Save
             }
         }
 
-        private string BuildFileContent(List<SaveVariableUser> data)
+        private byte[] BuildFileContent(List<SaveVariableUser> data)
         {
             SaveVariableUserContainer container = new();
             container.SaveVariablesUser = data;
-            string dataToStore = JsonUtility.ToJson(container, true);
+            // Indented JSON when plain, so it's easy to read. No need for it when compressed.
+            string json = JsonUtility.ToJson(container, !_compress);
+            byte[] bytes = Encoding.UTF8.GetBytes(json);
 
-            if (_useEncryption)
+            return _compress ? Compress(bytes) : bytes;
+        }
+
+        // Turns the file's bytes back into JSON, whichever format the file was written in.
+        private static string DecodeFileContent(byte[] bytes)
+        {
+            // Every GZip file starts with the bytes 1F 8B. JSON never does.
+            if (bytes.Length >= 2 && bytes[0] == 0x1F && bytes[1] == 0x8B)
             {
-                dataToStore = EncryptDecrypt(dataToStore);
+                bytes = Decompress(bytes);
             }
 
-            return dataToStore;
+            // Skip a UTF-8 byte order mark, in case the file was edited and saved by a text editor.
+            int start = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+            return Encoding.UTF8.GetString(bytes, start, bytes.Length - start);
+        }
+
+        private static byte[] Compress(byte[] bytes)
+        {
+            using (MemoryStream output = new MemoryStream())
+            {
+                using (GZipStream gzip = new GZipStream(output, System.IO.Compression.CompressionLevel.Optimal, true))
+                {
+                    gzip.Write(bytes, 0, bytes.Length);
+                }
+                // The GZip stream must be closed first, so it finishes writing.
+                return output.ToArray();
+            }
+        }
+
+        private static byte[] Decompress(byte[] bytes)
+        {
+            using (MemoryStream input = new MemoryStream(bytes))
+            using (GZipStream gzip = new GZipStream(input, CompressionMode.Decompress))
+            using (MemoryStream output = new MemoryStream())
+            {
+                gzip.CopyTo(output);
+                return output.ToArray();
+            }
         }
 
         // Swaps the finished temp file in. The current save becomes the backup.
@@ -238,18 +257,6 @@ namespace Noys.Save
                 }
                 File.Move(TempPath, FullPath);
             }
-        }
-
-        // very simple implementation of XOR encryption
-        private string EncryptDecrypt(string data)
-        {
-            string modifiedData = "";
-            for (int i = 0; i < data.Length; i++)
-            {
-                modifiedData += (char)(data[i] ^ encryptionCodeWord[i % encryptionCodeWord.Length]);
-            }
-
-            return modifiedData;
         }
 
         /// <summary>
