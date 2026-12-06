@@ -281,6 +281,12 @@ namespace Noys.Save
         /// </summary>
         public static void DeleteSaveVariableBackupByGuid(Guid guidToDelete)
         {
+            // No backups folder yet (e.g. a new project): there is nothing to delete.
+            if (!AssetDatabase.IsValidFolder("Assets/SaveVariableBackups"))
+            {
+                return;
+            }
+
             // Get all ScriptableObject assets in the SaveVariableBackups folder
             string[] guids = AssetDatabase.FindAssets("t:SaveVariableBackup",
                 new[] { "Assets/SaveVariableBackups" });

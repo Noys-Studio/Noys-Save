@@ -156,6 +156,16 @@ Things the system can't handle for you:
 - **Noys > NoysSave > CollectionEnumType > Create New:** create collections.
 - **The `SaveVariableController` asset's Inspector:** see every variable, delete a variable (with confirmation), change a default value, and delete the current save file.
 
+## Tests
+
+EditMode tests live in `Tests/Editor` and cover value conversion (including systems set to other languages), merging saves after game updates, and file handling (both file modes, the backup, and damaged files). They need Unity's Test Framework package.
+
+Open **Window > General > Test Runner**, choose **EditMode** and click **Run All**. If you installed Noys Save from a git URL, first add it to `testables` in your project's `Packages/manifest.json` so the tests show up:
+
+```json
+"testables": [ "com.noysstudio.save" ]
+```
+
 ## Known limits
 
 - `NoysSave` is a singleton that loads its assets from `Resources`, so a project has one set of variables.
