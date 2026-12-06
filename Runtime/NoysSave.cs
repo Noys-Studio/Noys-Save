@@ -9,6 +9,20 @@ using UnityEngine;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// The main entry point of Noys Save. Use NoysSave.Instance to read and write save variables
+    /// by name, and to load and save files.
+    ///
+    /// Typical flow:
+    ///   New game:  PrepareSaveFile(name) → InitializeSaveVariablesDictionaries() →
+    ///              InitializeSaveVariablesUser() → InitializeSaveVariablesUserDictionary()
+    ///   Continue:  PrepareSaveFile(name) → Load()
+    ///   Then:      GetValue / SetValue during the game, and Save() or SaveAsync() to write the file.
+    ///
+    /// The variable definitions live in Resources/NoysSave/SaveVariableController.asset and the
+    /// settings in Resources/NoysSave/NoysSaveSettings.asset. In the editor, both are created
+    /// automatically the first time they are needed.
+    /// </summary>
     public class NoysSave
     {
         // Static instance to hold the singleton
@@ -18,7 +32,9 @@ namespace Noys.Save
         private static FileDataHandler _fileDataHandler;
         private static string _selectedSaveFile;
 
-        // Public accessor for the instance
+        /// <summary>
+        /// The single NoysSave instance. Created the first time it's accessed.
+        /// </summary>
         public static NoysSave Instance
         {
             get
@@ -31,6 +47,9 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// The asset that holds every variable definition and the player's current values.
+        /// </summary>
         public SaveVariableController SaveVariableController => _saveVariableController;
 
         // Private constructor to prevent external instantiation
@@ -80,6 +99,10 @@ namespace Noys.Save
 #endif
         }
 
+        /// <summary>
+        /// Builds the name and GUID lookups for the variable definitions.
+        /// Load() does this for you; call it yourself before starting a new game.
+        /// </summary>
         public void InitializeSaveVariablesDictionaries()
         {
             _saveVariableController.InitializeSaveVariablesDictionaries();
@@ -95,11 +118,19 @@ namespace Noys.Save
             _saveVariableController.InitializeSaveVariablesUser();
         }
 
+        /// <summary>
+        /// Builds the lookup for the player's values. Load() does this for you;
+        /// call it yourself after InitializeSaveVariablesUser() when starting a new game.
+        /// </summary>
         public void InitializeSaveVariablesUserDictionary()
         {
             _saveVariableController.InitializeSaveVariablesUserDictionary();
         }
 
+        /// <summary>
+        /// Selects which save file to use. The file is "fileName.ns" in Application.persistentDataPath.
+        /// Call it before Load(), Save() or DeleteSaveFile(). Use different names for different save slots.
+        /// </summary>
         public void PrepareSaveFile(string fileName = null)
         {
             _selectedSaveFile = fileName;
@@ -115,6 +146,14 @@ namespace Noys.Save
             return new FileDataHandler(Application.persistentDataPath, fullFileName, compress);
         }
 
+        /// <summary>
+        /// Returns the player's current value for a variable.
+        /// T must match the variable's type: int, long, float, double, bool, string, DateTime,
+        /// List&lt;int&gt; or List&lt;string&gt;. For lists of your own classes, use GetValueAsGenericList.
+        /// </summary>
+        /// <returns>The value; default(T) if the variable doesn't exist or its value is empty
+        /// (an empty list for list types).</returns>
+        /// <exception cref="InvalidOperationException">T doesn't match the variable's type.</exception>
         public T GetValue<T>(string name)
         {
             SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
@@ -148,6 +187,9 @@ namespace Noys.Save
             } 
         }
 
+        // PlayerPrefs helpers: for settings that should live outside the save file
+        // (volume, language, "a save file exists"...). They are thin wrappers around Unity's PlayerPrefs.
+
         public string GetPlayerPrefString(string key, string defaultValue = "")
         {
             return PlayerPrefs.GetString(key, defaultValue);
@@ -168,6 +210,13 @@ namespace Noys.Save
             return PlayerPrefs.GetInt(key, defaultValue ? 1 : 0) == 1;
         }
 
+        /// <summary>
+        /// Returns a list of your own [Serializable] class or struct, saved with SetValueFromGenericList.
+        /// The variable must be of type ListString. Each item is stored as JSON (via JsonUtility),
+        /// so only fields JsonUtility can serialize are kept.
+        /// </summary>
+        /// <returns>The list; an empty list if nothing was saved; null if the variable doesn't exist.</returns>
+        /// <exception cref="InvalidOperationException">The stored value can't be read as a list of T.</exception>
         public List<T> GetValueAsGenericList<T>(string name)
         {
             SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
@@ -202,6 +251,11 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Sets the player's value for a variable, in memory. Call Save() or SaveAsync() to write it to disk.
+        /// T must match the variable's type (see GetValue).
+        /// </summary>
+        /// <exception cref="InvalidOperationException">T doesn't match the variable's type.</exception>
         public void SetValue<T>(string name, T value)
         {
             SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
@@ -250,6 +304,11 @@ namespace Noys.Save
             PlayerPrefs.SetInt(key, value ? 1 : 0);
         }
 
+        /// <summary>
+        /// Stores a list of your own [Serializable] class or struct in a ListString variable, in memory.
+        /// Read it back with GetValueAsGenericList. Call Save() or SaveAsync() to write it to disk.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The list couldn't be serialized.</exception>
         public void SetValueFromGenericList<T>(string name, List<T> value)
         {
             SaveVariable saveVariable = _saveVariableController.GetSaveVariable(name);
@@ -277,6 +336,10 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Returns a variable's definition (name, collection, type, default value), or null if there is none.
+        /// Rebuilds the lookups first, so it always sees the latest definitions. Mostly used by editor tools.
+        /// </summary>
         public SaveVariable GetSaveVariable(string name)
         {
             _saveVariableController.InitializeSaveVariablesDictionaries();
@@ -306,11 +369,18 @@ namespace Noys.Save
             Debug.Log(loaded != null ? "Data loaded from disk" : "No save data loaded. Using default values.");
         }
 
+        /// <summary>
+        /// Writes the player's current values to the selected save file. Does nothing if
+        /// PrepareSaveFile hasn't been called. The write is crash-safe and keeps the previous save as a backup.
+        /// </summary>
         public void Save()
         {
             Save(_saveVariableController.SaveVariablesUser);
         }
 
+        /// <summary>
+        /// Writes the given values to the selected save file. Most code should call Save() instead.
+        /// </summary>
         public void Save(List<SaveVariableUser> data)
         {
             if (_fileDataHandler == null) return;
@@ -321,11 +391,18 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Like Save(), but the file is written without blocking the main thread.
+        /// The values are captured when you call it, so changes made while it runs aren't included.
+        /// </summary>
         public async Task SaveAsync()
         {
             await SaveAsync(_saveVariableController.SaveVariablesUser);
         }
 
+        /// <summary>
+        /// Like Save(List), but the file is written without blocking the main thread.
+        /// </summary>
         public async Task SaveAsync(List<SaveVariableUser> data)
         {
             if (_fileDataHandler == null) return;
@@ -336,6 +413,10 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Deletes the selected save file, its backup and any leftover temp file.
+        /// Values in memory are not changed. Call PrepareSaveFile first.
+        /// </summary>
         public void DeleteSaveFile()
         {
             _fileDataHandler.DeleteFileFromPersistentDataPath();

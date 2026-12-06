@@ -6,6 +6,10 @@ using UnityEditor.Build;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Inspector for the SaveVariableController asset. Shows every variable (read-only) and adds tools to
+    /// delete a variable, change a variable's default value, and delete the current save file.
+    /// </summary>
     [CustomEditor(typeof(SaveVariableController))]
     public class SaveVariableControllerEditor : UnityEditor.Editor
     {

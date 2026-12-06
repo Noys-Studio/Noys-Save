@@ -6,6 +6,11 @@ using UnityEngine;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// A copy of one SaveVariable definition, stored as its own asset in Assets/SaveVariableBackups.
+    /// One file per variable means definitions survive if the SaveVariableController asset is lost,
+    /// and version control shows each variable change as a separate file.
+    /// </summary>
     [Serializable]
     public class SaveVariableBackup : ScriptableObject
     {

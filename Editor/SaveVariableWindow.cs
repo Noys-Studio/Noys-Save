@@ -6,6 +6,11 @@ using System.IO;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Editor window for creating save variables (menu: Noys > NoysSave > SaveVariable > Create New).
+    /// Pick a collection, name, description, type and default value. Creating a variable adds it to the
+    /// SaveVariableController and writes a SaveVariableBackup asset. It never touches the save file.
+    /// </summary>
     public class SaveVariableWindow : EditorWindow
     {
         private string[] _collectionEnumTypes;

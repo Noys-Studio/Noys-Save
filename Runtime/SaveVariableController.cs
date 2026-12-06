@@ -8,6 +8,15 @@ using UnityEngine;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Holds two things:
+    ///   - The variable definitions (_saveVariables): name, collection, type and default value.
+    ///     These are saved in this asset and are the same for every player.
+    ///   - The player's values (SaveVariablesUser): one value per variable, matched by GUID.
+    ///     These live only in memory and are what gets written to the save file.
+    /// Lookups by name and GUID are kept in dictionaries, rebuilt whenever the lists change.
+    /// Most code should go through NoysSave.Instance instead of using this class directly.
+    /// </summary>
     [Serializable]
     public class SaveVariableController : ScriptableObject
     {
@@ -23,12 +32,19 @@ namespace Noys.Save
         [NonSerialized]
         private Dictionary<Guid, int> _guidToSaveVariableUserIdx;
 
+        /// <summary>
+        /// The player's current values, in memory. Null until a game is loaded or started.
+        /// If you replace this list, call InitializeSaveVariablesUserDictionary() afterwards.
+        /// </summary>
         public List<SaveVariableUser> SaveVariablesUser
         {
             get { return _saveVariablesUser; }
             set { _saveVariablesUser = value; }
         }
 
+        /// <summary>
+        /// Rebuilds the name → GUID and GUID → index lookups for the variable definitions.
+        /// </summary>
         public void InitializeSaveVariablesDictionaries()
         {
             if (_saveVariables == null)
@@ -114,6 +130,9 @@ namespace Noys.Save
             InitializeSaveVariablesUserDictionary();
         }
 
+        /// <summary>
+        /// Rebuilds the GUID → index lookup for the player's values.
+        /// </summary>
         public void InitializeSaveVariablesUserDictionary()
         {
             if (_saveVariablesUser == null) _saveVariablesUser = new();
@@ -174,9 +193,14 @@ namespace Noys.Save
         }
 
 #if UNITY_EDITOR
+        // Editor-only: managing the definitions. Each definition also has a SaveVariableBackup asset in
+        // Assets/SaveVariableBackups, one file per variable, so definitions can be restored if this asset is lost.
+
+        /// <summary>
+        /// Editor only. Returns the backup asset of the variable with this GUID, or null if it's missing.
+        /// </summary>
         public SaveVariableBackup GetSaveVariableBackup(string guid)
         {
-            // We also need to update the corresponding SaveVariableBackup
             string assetPath = $"Assets/SaveVariableBackups/{guid}.asset";
             SaveVariableBackup saveVariableBackup = AssetDatabase.LoadAssetAtPath<SaveVariableBackup>(assetPath);
 
@@ -252,6 +276,9 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Editor only. Deletes the backup asset of the variable with this GUID, if there is one.
+        /// </summary>
         public static void DeleteSaveVariableBackupByGuid(Guid guidToDelete)
         {
             // Get all ScriptableObject assets in the SaveVariableBackups folder

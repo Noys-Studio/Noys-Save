@@ -5,6 +5,10 @@ using UnityEngine;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Editor window for creating a new collection (menu: Noys > NoysSave > CollectionEnumType > Create New).
+    /// The collection is saved in Assets/Resources/NoysSave/CollectionEnumTypes.
+    /// </summary>
     public class CollectionEnumTypeWindow : EditorWindow
     {
         private string _newCollectionName;

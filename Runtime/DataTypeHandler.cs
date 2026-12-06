@@ -7,8 +7,16 @@ using System.Linq;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Converts save values to and from text. Every value is stored as a string in the save file;
+    /// this class decides how each type is written, so it always loads back exactly the same.
+    /// </summary>
     public static class DataTypeHandler
     {
+        /// <summary>
+        /// The types a save variable can have. The numbers are stored in the definition assets,
+        /// so never change an existing number; add new types with a new one.
+        /// </summary>
         public enum DataType
         {
             Null = 99,
@@ -23,6 +31,9 @@ namespace Noys.Save
             Long = 8,
         }
 
+        /// <summary>
+        /// Returns the C# type for a DataType, e.g. DataType.ListInt → List&lt;int&gt;.
+        /// </summary>
         public static Type GetTypeFromEnum(DataType dataType)
         {
             switch (dataType)
@@ -52,6 +63,10 @@ namespace Noys.Save
             return null;
         }
 
+        /// <summary>
+        /// Returns a starting value for a DataType (0, false, empty string, empty list, or now for DateTime).
+        /// Used by the editor window when a type is picked.
+        /// </summary>
         public static object GetDefaultValueForDataType(DataTypeHandler.DataType dataType)
         {
             switch (dataType)
@@ -107,6 +122,9 @@ namespace Noys.Save
             return type == typeof(List<int>) || type == typeof(List<string>);
         }
 
+        /// <summary>
+        /// Turns a value into the text stored in the save file.
+        /// </summary>
         public static string ConvertObjectToString(object value, DataType dataType)
         {
             switch (dataType)
@@ -129,6 +147,10 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Turns text from the save file back into a value. The opposite of ConvertObjectToString.
+        /// </summary>
+        /// <exception cref="FormatException">The text isn't a valid value of type T.</exception>
         public static T ConvertStringToType<T>(string value)
         {
             object result;
@@ -166,6 +188,9 @@ namespace Noys.Save
             return (T)result;
         }
 
+        /// <summary>
+        /// Turns each item of a list into JSON (via JsonUtility). Used by NoysSave.SetValueFromGenericList.
+        /// </summary>
         public static List<string> ConvertGenericListToJsonStringList<T>(List<T> value)
         {
             try
@@ -184,6 +209,9 @@ namespace Noys.Save
             }
         }
 
+        /// <summary>
+        /// Turns a list of JSON strings back into a list of T. Used by NoysSave.GetValueAsGenericList.
+        /// </summary>
         public static List<T> ConvertJsonStringListToGenericList<T>(List<string> value)
         {
             try

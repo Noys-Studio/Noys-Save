@@ -2,8 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Based on SerializableDictionary.cs from "save-load-system" by Trever Mock (Shaped by Rain Studios),
+// https://github.com/shapedbyrainstudios/save-load-system
+// Copyright (c) 2023 Shaped by Rain Studios. Used under the MIT License (see THIRD-PARTY-NOTICES.md).
+
 namespace Noys.Save
 {
+    /// <summary>
+    /// A Dictionary that Unity (and JsonUtility) can serialize. Unity can't serialize dictionaries,
+    /// so the keys and values are copied into two lists before saving and rebuilt after loading.
+    /// </summary>
     [System.Serializable]
     public class SerializableDictionary<TKey, TValue> : Dictionary<TKey, TValue>, ISerializationCallbackReceiver
     {

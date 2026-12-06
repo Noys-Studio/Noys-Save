@@ -7,8 +7,14 @@ using UnityEngine;
 
 namespace Noys.Save
 {
+    /// <summary>
+    /// Shared editor GUI helpers for the Noys Save windows.
+    /// </summary>
     public static class HelpersEditor
     {
+        /// <summary>
+        /// Draws the right input field for a DataType (int field, toggle, list editor...) and returns the edited value.
+        /// </summary>
         public static object GetInputFieldForDataType(DataTypeHandler.DataType dataType, object currentValue)
         {
             switch (dataType)

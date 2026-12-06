@@ -9,6 +9,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+// Started from FileDataHandler.cs in "save-load-system" by Trever Mock (Shaped by Rain Studios),
+// https://github.com/shapedbyrainstudios/save-load-system
+// Copyright (c) 2023 Shaped by Rain Studios. Used under the MIT License (see THIRD-PARTY-NOTICES.md).
+// Since heavily changed: crash-safe writes with a backup file, a write lock, async saving,
+// and plain JSON / GZip modes in place of the original XOR obfuscation.
+
 namespace Noys.Save
 {
     /// <summary>
