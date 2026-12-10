@@ -14,3 +14,20 @@
 Thumbs.db
 Thumbs.db.meta
 *.DS_Store
+
+# A Unity project opened around the package, for developing it.
+# Only the package files belong in this repository.
+/Assets/
+/Assets.meta
+/Library/
+/Logs/
+/obj/
+/Obj/
+/Temp/
+/UserSettings/
+/Packages/
+/ProjectSettings/
+/Build/
+/Builds/
+/MemoryCaptures/
+.vsconfig
